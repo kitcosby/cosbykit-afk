@@ -73,6 +73,9 @@ Text-based SAD documentation (Mermaid) for the ecosystem:
 - [Complete repository inventory and preservation map](docs/repository-inventory.md) —
   all repositories returned by the `kitcosby` account listing, checked
   2026-12-06, with canonical-source and archival boundaries.
+- [Current functionality map](docs/current-functionality-map.md) —
+  source-oriented summary of each repository's current role, key modules,
+  implementation boundaries, evidence basis, and documentation priorities.
 - Per-repo architecture documents, where present:
   - [Bible](https://github.com/kitcosby/Bible/blob/main/docs/architecture.md)
   - [R-Theory](https://github.com/kitcosby/R-Theory/blob/main/docs/architecture.md)
