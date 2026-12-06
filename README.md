@@ -41,20 +41,16 @@ cat ollama-donor.tar.part00 ollama-donor.tar.part01 \
 tar -xf ollama-donor.tar      # produces ollama-donor/
 ```
 
-### System image ([lampy-installer](https://github.com/kitcosby/lampy-installer), release `v1.0.0`)
+### Current Windows/WSL2 installer ([lampy-installer](https://github.com/kitcosby/lampy-installer))
 
-**Lampy system image** (11 GB, 7 parts). The Windows installer
-(`install.ps1`) downloads and verifies these automatically against
-`lampy-public.tar.sha256`. To assemble manually:
-
-```powershell
-# Download all 7 parts + the .sha256 file from the release, then:
-Get-Content lampy-public.tar.part-* -Raw -AsByteStream |
-    Set-Content lampy-public.tar -AsByteStream
-# Verify:
-Get-FileHash lampy-public.tar.part-* -Algorithm SHA256
-# (compare against lampy-public.tar.sha256)
-```
+The current documented installer is `install-v2.ps1`, release `v2.0.0`.
+It downloads the 13 GB system image in 14 chunks, verifies each chunk against
+the manifest, imports the `lampy` WSL2 distro, builds the database components
+from staged sources, configures services, and registers startup behavior.
+Follow the [installer's current README](https://github.com/kitcosby/lampy-installer#install)
+and [BUILD.md](https://github.com/kitcosby/lampy-installer/blob/main/BUILD.md)
+for authoritative steps. The older `install.ps1` / seven-chunk instructions
+are legacy and are not the current v2 procedure.
 
 ## License notes
 
