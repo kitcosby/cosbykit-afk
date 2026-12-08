@@ -1,10 +1,12 @@
-Living document — last reviewed 2026-12-08 (Level-1 DFD added in this revision) — update these diagrams when adding features.
+Living document — last reviewed 2026-12-08 (system-of-systems context build; level-1 DFD added earlier the same day) — update these diagrams when adding features.
 
 # cosbykit-afk — System-wide architecture
 
-Profile-level view of the 19-repository `kitcosby` ecosystem as inventoried on 2026-11-04 and re-checked 2026-11-14: how research, applications, infrastructure, and external services relate. Repository roles are not interchangeable: mirrors, historical snapshots, distinct deployment targets, and separate proof corpora remain identified as such.
+Profile-level view of the `kitcosby` ecosystem as inventoried on 2026-11-04 and re-checked 2026-12-08: the account lists 20 repositories — 19 in the maintained-diagram set plus the excluded `rtheory-` archive (not drawn). How research, applications, infrastructure, and external services relate. Repository roles are not interchangeable: mirrors, historical snapshots, distinct deployment targets, and separate proof corpora remain identified as such.
 
-Repo families: **Bible corpus** (Bible, bible-project), **Bible applications** (BibleApp, BibleApp-pwa), **R Theory** (r-theory-rewrite, R-Theory, rtheory-), **Lampy** (lampy-installer, lampy-admin, lampy-single, lampy-deps, lampy-temp-backup), **QA** (qa-ceg), **Orchestration** (rad-pipeline), and **Research/ops** (euclid-proofs, genealogy, gwen-training, geometry-first). `cosbykit-afk` holds this ecosystem documentation.
+Repo families: **Bible platform** (bible-platform — the consolidation monorepo — with the standalone Bible, bible-project, BibleApp, BibleApp-pwa), **Lampy** (lampy-installer, lampy-admin, lampy-single, lampy-deps, lampy-temp-backup), **R Theory** (r-theory-rewrite, R-Theory), **QA and orchestration** (qa-ceg, rad-pipeline), **Research and ops** (euclid-proofs, geometry-first, gwen-training), and **Genealogy** (genealogy). `cosbykit-afk` holds this ecosystem documentation.
+
+**2026-12-08 revision (system-of-systems context build):** Section 1 was rebuilt bottom-up from the 19 maintained repos' own architecture docs: an inter-repo flow inventory (section 1a) was extracted first, the system-level flows drawn from it (section 1b), and the system-of-systems context diagram (section 1) drawn last. The context now covers all 19 maintained repositories — including `bible-platform`, added to the account 2026-12-05 and to the maintained set today — and adds the external entities the repo docs draw but the old system context omitted (Muse, Gwen, Vercel, the GPT queue, Ancestry.com, WolframAlpha, the local compute engines, Ollama, Desmos, the Google Docs manuscript). A deployment view (section 1c) and a reconciliation appendix (section 4) are new. Sections 2 (level-1 DFD) and 3 (database documentation) are unchanged in this revision; the DFD keeps its original, narrower external-entity set (see section 4, finding R12). Built on HEAD `349cd448` (the level-1 DFD push of earlier today).
 
 **2026-12-08 revision:** Level-1 data flow diagram added as section 2 (section 1 context diagram and the database/ERD documentation, now section 3, are unchanged in content). The DFD is built bottom-up from the data stores inventoried in section 3a and uses the context diagram's external entities.
 
@@ -18,31 +20,34 @@ Repo families: **Bible corpus** (Bible, bible-project), **Bible applications** (
 
 ## 1. System-wide context diagram
 
-The repository subsystems, with external entities and the data flows between them. Dotted flows are intended or not-directly-observed links (see Grounding notes).
+The whole estate as one system: the 19 maintained repositories grouped into their families inside the boundary, with the external entities the repo docs name. Every flow is labeled with the data it carries; two-way exchanges use separate arrows. Dotted flows are intended, planned, or not directly observed (see Grounding notes and section 4). The inter-repo flows drawn here are inventoried, with their sources, in section 1a; section 1b separates them into build, test, publish, and runtime views.
 
 ```mermaid
 flowchart TB
     Kit["Kit - developer and researcher"]
     Readers["End users and readers"]
+    WINUSER["End users on Windows"]
+    GPT["ChatGPT and GPT - architecture partner and MCP app clients"]
+    CLAUDE["Muse - agent collaborator"]
+    GWEN["Gwen - assistant"]
     GH["GitHub"]
+    VERCEL["Vercel"]
     DH["Docker Hub and GHCR"]
-    SRC["Public data sources"]
-    OLL["Ollama model distribution"]
-    GPT["ChatGPT - architecture, testing, and evidence-review partner"]
+    SRC["Public-domain source corpora"]
+    ANCESTRY["Ancestry dot com"]
+    WOLFRAM["WolframAlpha"]
+    COMPUTE["Local compute engines - SageMath and Free Pascal"]
+    OLLAMA["Ollama service - Lampy-local models and embeddings"]
+    GPTQ["GPT queue - Lampy gpt-queue store"]
+    GDOCS["Manuscript and control docs - Google Docs and Drive, read-only"]
+    DESMOS["Desmos"]
 
-    subgraph BIBLEFAM["Bible corpus"]
-        bible["Bible (historical copy)"]
+    subgraph PLATFAM["Bible platform family"]
+        platform["bible-platform - consolidation monorepo"]
         bibleproj["bible-project"]
-    end
-
-    subgraph BIBLEAPPS["Bible applications"]
-        bibleapp["BibleApp (React/API workspace)"]
-        byotpwa["BibleApp-pwa (static offline PWA)"]
-    end
-
-    subgraph RTFAM["R Theory family"]
-        rtrewrite["r-theory-rewrite"]
-        rtheory["R-Theory"]
+        bibleapp["BibleApp - React and API workspace"]
+        byotpwa["BibleApp-pwa - static offline PWA"]
+        bible["Bible - historical copy"]
     end
 
     subgraph LAMPYFAM["Lampy family"]
@@ -53,70 +58,257 @@ flowchart TB
         tempbackup["lampy-temp-backup"]
     end
 
-    subgraph QAFAM["QA"]
-        qaceg["qa-ceg"]
+    subgraph RTFAM["R Theory family"]
+        rtrewrite["r-theory-rewrite"]
+        rtheory["R-Theory"]
     end
 
-    subgraph RADFAM["Orchestration"]
+    subgraph QARAD["QA and orchestration"]
+        qaceg["qa-ceg"]
         radpipe["rad-pipeline"]
     end
 
     subgraph RESFAM["Research and ops"]
         euclid["euclid-proofs"]
-        genealogy["genealogy"]
-        gwentrain["gwen-training"]
         geofirst["geometry-first"]
+        gwentrain["gwen-training"]
     end
 
-    Kit -->|"maintains"| BIBLEFAM
-    Kit -->|"maintains"| RTFAM
+    subgraph GENFAM["Genealogy"]
+        genealogy["genealogy"]
+    end
+
+    subgraph PROFFAM["Profile"]
+        profile["cosbykit-afk - this documentation"]
+    end
+
+    Kit -->|"maintains"| PLATFAM
     Kit -->|"maintains"| LAMPYFAM
-    Kit -->|"maintains"| QAFAM
+    Kit -->|"maintains"| RTFAM
+    Kit -->|"maintains"| QARAD
     Kit -->|"maintains"| RESFAM
-    Kit -->|"approvals"| RADFAM
+    Kit -->|"maintains"| GENFAM
+    Kit -->|"owns the profile and this documentation"| PROFFAM
 
-    SRC -->|"OSHB KJV YLT source texts"| bibleproj
-    SRC -->|"Greek sources (TR, LXX, Byzantine, SBLGNT)"| bibleproj
+    SRC -->|"OSHB, KJV, YLT, Greek and witness source texts"| bibleproj
+    SRC -->|"v1 build source data - OSHB, KJV, YLT, lexicon"| bible
     SRC -->|"public source material"| genealogy
+    bible -->|"superseded v1 corpus lineage"| bibleproj
+    bibleproj -->|"subtree history import"| platform
+    bibleapp -->|"subtree history import"| platform
+    byotpwa -->|"subtree history import"| platform
+    bible -->|"subtree history import"| platform
+    platform -->|"commits - platform code, data, and docs"| GH
 
-    bible -->|"superseded by - corpus lineage"| bibleproj
-    bibleproj -->|"translation website"| Readers
-    bibleapp -->|"workspace application and API"| Readers
-    byotpwa -->|"static/offline translation client"| Readers
-    byotpwa -->|"read-only JSON API GETs (/bible/api/...)"| bibleproj
-    byotpwa -->|"account sign-in and identity token exchange"| bibleproj
-    byotpwa -->|"owner-scoped authoring API calls"| bibleapp
-    bibleproj -->|"MCP gateway tools with OAuth authorization"| GPT
-    GPT -->|"queue tasks, reviews, and merges"| radpipe
-    radpipe -->|"pilot cycles: BibleApp QA"| bibleapp
-    radpipe -.->|"CEG generation gate (paradigm cleanup)"| qaceg
-    installer -->|"Bible website files on fresh install (v2)"| bibleproj
+    Readers -->|"reading and authoring requests"| byotpwa
+    byotpwa -->|"app shell and cached corpus responses"| Readers
+    byotpwa -->|"corpus, auth, and search API calls - /bible"| bibleproj
+    byotpwa -->|"owner-scoped authoring API calls - /api"| bibleapp
+    bibleproj -->|"translation website pages and JSON API responses"| Readers
+    bibleproj -->|"issued HS256 identity tokens for verification"| bibleapp
+    bibleapp -->|"Vite static frontend build"| VERCEL
+    byotpwa -->|"static deployment"| VERCEL
+    VERCEL -->|"hosted app shells"| Readers
 
-    geofirst -->|"proved theorems, tables, and proof scripts"| GH
+    GPT -->|"MCP tool calls with OAuth authorization - gateway"| bibleproj
+    bibleproj -->|"gateway tool results"| GPT
+    CLAUDE -->|"MCP tool calls and inbox messages - gateway"| bibleproj
+    bibleproj -->|"tool results and inbox acknowledgements"| CLAUDE
 
-    rtrewrite -->|"research pages mirror"| rtheory
-    rtrewrite -->|"site-dist branch for deploy"| admin
-    admin -->|"deployed theory site"| Readers
-    admin -->|"forum read and write"| Readers
-
-    GH -->|"release chunks"| installer
-    installer -->|"WSL distro, boot task, and optional pre-sign-in boot tasks"| admin
-    single -->|"container image"| DH
+    WINUSER -->|"install parameters and uninstall requests"| installer
+    installer -->|"progress output, install log, and generated passwords shown once"| WINUSER
+    GH -->|"release manifest and image chunks"| installer
+    bibleproj -->|"current Bible website files - app_v2.py, papyrus-tile.png"| installer
+    installer -->|"WSL distro, forum app, and boot tasks - the Lampy stack"| admin
     deps -->|"wheelhouse and ollama-donor release assets"| single
-    OLL -.->|"model distribution mirror - intended"| deps
-    tempbackup -.->|"snapshot of forum-stack tree"| admin
+    single -->|"lampy-single container image"| DH
+    DH -->|"container image pulls"| WINUSER
+    admin -->|"release, tag, and commit queries"| GH
+    GH -->|"release tarballs and site-dist files"| admin
+    rtrewrite -->|"site-dist branch files"| admin
+    admin -->|"forum pages, posts, and deployed theory site"| Readers
+    Readers -->|"comment post and get requests per page slug"| admin
+    admin -->|"comment thread data"| Readers
+    tempbackup -.->|"forum-stack snapshot - restore direction inferred"| admin
 
-    qaceg -->|"qa-labeled issues"| GH
-    qaceg -->|"QA report with repro steps"| Kit
-    rtrewrite -.->|"commits and behavior under test"| qaceg
-    bibleproj -.->|"commits and behavior under test"| qaceg
-    admin -.->|"commits and behavior under test"| qaceg
-    installer -.->|"commits and behavior under test"| qaceg
+    GDOCS -->|"source manuscript text and control state - read-only"| Kit
+    Kit -->|"audit scripts, pages, and injector scripts"| rtrewrite
+    rtrewrite -->|"published research pages - GitHub Pages"| Readers
+    DESMOS -->|"live calculator widgets"| Readers
+    rtrewrite -->|"research pages - manual backup copies"| rtheory
+    rtheory -->|"mirrored research pages and tables"| Readers
 
-    euclid -->|"proof archive"| GH
-    genealogy -->|"public GEDCOM"| GH
-    GH -->|"serves public repos"| Readers
+    bibleproj -->|"commits and behavior under test"| qaceg
+    rtrewrite -->|"commits and behavior under test"| qaceg
+    admin -->|"commits and behavior under test"| qaceg
+    installer -->|"commits and behavior under test"| qaceg
+    qaceg -->|"HTTP probes, static checks, and driver probes - live targets"| bibleproj
+    qaceg -->|"driver probes - live forum target"| admin
+    GPTQ -->|"queue status lines - paradigm-cleanup gate"| qaceg
+    qaceg -->|"nightly run evidence reports"| GPTQ
+    qaceg -->|"qa-labeled bug reports"| GH
+    GH -->|"issue state for sync"| qaceg
+    qaceg -->|"QA reports with repro steps and perform logs"| Kit
+
+    Kit -->|"approval records and release authorizations"| radpipe
+    radpipe -->|"acceptance reports and blocker notices"| Kit
+    GPT -->|"architecture and test review findings"| radpipe
+    radpipe -->|"evidence packages for review"| GPT
+    CLAUDE -->|"cycle intake records and run specifications"| radpipe
+    radpipe -->|"run results and evidence records"| CLAUDE
+    GWEN -->|"unverified lead notes"| radpipe
+    radpipe -->|"scoped assistance requests"| GWEN
+    radpipe -->|"git and HTTP identity probes - BibleApp QA pilot"| bibleapp
+    bibleapp -->|"baseline identity, artifact inventory, and test results"| radpipe
+    radpipe -.->|"CEG generation gate - paradigm-cleanup hold"| qaceg
+
+    Kit -->|"proof drafts, ledgers, and numeric check notes"| euclid
+    WOLFRAM -->|"numeric check results"| euclid
+    euclid -->|"published proof files and pages"| GH
+    euclid -.->|"lookup answers for R Theory proof work"| rtrewrite
+    geofirst -->|"exact proof scripts and Pascal verification source"| COMPUTE
+    COMPUTE -->|"exact verification results and compiler verdicts"| geofirst
+    geofirst -->|"published proven theorems and tables"| Readers
+    Kit -->|"curriculum and requests"| gwentrain
+    CLAUDE -->|"process explanations"| gwentrain
+    gwentrain -->|"lesson prompts to the Gwen runner"| GWEN
+    GWEN -->|"run responses"| gwentrain
+    GWEN -->|"admin work on the Lampy stack"| admin
+
+    ANCESTRY -->|"reference GEDCOM export"| genealogy
+    genealogy -.->|"private working file upload - planned"| ANCESTRY
+    genealogy -->|"public GEDCOM via GitHub"| Readers
+
+    OLLAMA -->|"query embedding vectors - nomic-embed-text"| bibleproj
+    OLLAMA -->|"nomic-embed-text embeddings"| euclid
+    OLLAMA -->|"model data, embeddings, and chat replies"| admin
+    CLAUDE -->|"architecture documentation maintenance - this document"| profile
+    GH -->|"served public repository content"| Readers
 ```
+
+### 1a. Inter-repo flow inventory
+
+Every flow that crosses a repository boundary in section 1, with the repo doc it was extracted from. Flows between a repo and an external entity are in the diagram and the grounding notes; this table covers repo-to-repo, repo-to-shared-store, and repo-to-deployment-target flows.
+
+| # | From | Flow (data carried) | To | Source |
+|---|---|---|---|---|
+| 1 | Bible | superseded v1 corpus lineage | bible-project | Bible and bible-project context diagrams |
+| 2 | bible-project, BibleApp, BibleApp-pwa, Bible | subtree history import (full commit history, 2026-12-05 consolidation) | bible-platform | bible-platform README and system overview |
+| 3 | BibleApp-pwa | corpus, auth, and search API calls (`/bible`) | bible-project (Flask website) | bible-platform context; BibleApp-pwa current architecture |
+| 4 | BibleApp-pwa | owner-scoped authoring API calls (`/api`) | BibleApp (Express API) | bible-platform context; BibleApp-pwa § Current production deployment |
+| 5 | bible-project (Flask) | issued HS256 identity tokens for verification | BibleApp (Express API) | bible-project context (E16 flow); §3b below |
+| 6 | BibleApp | Vite static frontend build | Vercel | BibleApp § Current request/data flows |
+| 7 | BibleApp-pwa | static deployment | Vercel | bible-platform context |
+| 8 | bible-project | current Bible website files (`app_v2.py`, `papyrus-tile.png`) | lampy-installer | lampy-installer context (E4 flow) and Relationship section |
+| 9 | lampy-installer | WSL distro, forum app, and boot tasks (the Lampy stack) | lampy-admin (runtime) | lampy-admin and lampy-installer Relationship sections |
+| 10 | lampy-deps | wheelhouse and ollama-donor release assets (`build-deps-v1`) | lampy-single (image build) | lampy-deps and lampy-single context diagrams |
+| 11 | lampy-single | `lampy-single` container image | Docker Hub and GHCR | lampy-single context diagram |
+| 12 | r-theory-rewrite | site-dist branch files | lampy-admin (theory-site updater) | lampy-admin context (E8 flow); §3b below |
+| 13 | lampy-temp-backup | forum-stack snapshot (restore direction INFERRED) | lampy-admin | lampy-temp-backup context; Grounding notes |
+| 14 | bible-project, r-theory-rewrite, lampy-admin, lampy-installer | commits and behavior under test | qa-ceg | qa-ceg context; §3a CEG model files |
+| 15 | qa-ceg | HTTP probes, static checks, and driver probes against live targets | bible-project and lampy-admin deployments | qa-ceg context (live test targets, product drivers) |
+| 16 | GPT queue (Lampy store) | queue status lines — paradigm-cleanup gate | qa-ceg | qa-ceg context (E5 flow); §3a below |
+| 17 | qa-ceg | nightly run evidence reports | GPT queue | qa-ceg context |
+| 18 | qa-ceg | qa-labeled bug reports (and issue-state sync back) | GitHub issues | qa-ceg context; §3b below |
+| 19 | rad-pipeline | git and HTTP identity probes — BibleApp QA pilot | BibleApp repo and staging services | rad-pipeline context |
+| 20 | BibleApp | baseline identity, artifact inventory, and test results | rad-pipeline | rad-pipeline context |
+| 21 | rad-pipeline | CEG generation gate — paradigm-cleanup hold (dotted: a gate, not a data pipe) | qa-ceg | rad-pipeline grounding; §3b below |
+| 22 | r-theory-rewrite | research pages — manual backup copies | R-Theory | r-theory-rewrite and R-Theory context diagrams |
+| 23 | Readers (via rewrite pages) | comment post and get requests per page slug; comment thread data back | lampy-admin (Lampy forum) | r-theory-rewrite context (E3 flow) |
+| 24 | euclid-proofs | lookup answers for R Theory proof work (dotted: documented in euclid-proofs only) | R Theory family | euclid-proofs context (E4 flow) |
+| 25 | Gwen runner | admin work | Lampy stack (lampy-admin runtime) | gwen-training context (E4 to E5 flow) |
+| 26 | bible-project (MCP gateway) | Muse-to-GPT inbox messages and acknowledgements, carried for both clients | ChatGPT plugin client and Muse | bible-project context (E15 inbox flows); §3b below |
+| 27 | lampy-admin (console) | self-update release downloads; theory-site deployment pulls | GitHub releases and site-dist files | lampy-admin context (E8 flow) and Relationship section |
+
+Shared stores crossed by these flows (detail in section 3a): the Lampy PostgreSQL estate (`bible`, `bible_app`, `bible_search_prod_20261111`, the Hebrew variant shadow database, the forum database, `artifact_catalog`), the MCP gateway runtime stores and the gpt-queue inbox/acks store on Lampy, GitHub itself (repos, releases, issues, Pages), and the Docker registries.
+
+### 1b. System-level flow diagrams
+
+The inventory separated by flow class. Repository nodes repeat across the four views; each view is self-contained.
+
+**Build and install flows**
+
+```mermaid
+flowchart LR
+    SRC["Public-domain source corpora"] -->|"source texts and morphology data"| BP["bible-project"]
+    UP["Upstream package sources"] -->|"pinned PyPI wheels and Ollama binaries"| DEPS["lampy-deps"]
+    DEPS -->|"wheelhouse and ollama-donor release assets"| SINGLE["lampy-single"]
+    SINGLE -->|"container image"| DH["Docker Hub and GHCR"]
+    GH["GitHub releases"] -->|"manifest and image chunks"| INST["lampy-installer"]
+    BP -->|"current Bible website files"| INST
+    INST -->|"WSL distro, forum app, and boot tasks"| STACK["Lampy stack - lampy-admin runtime"]
+    BP -->|"subtree history import"| PLAT["bible-platform"]
+    BA["BibleApp"] -->|"subtree history import"| PLAT
+    PWA["BibleApp-pwa"] -->|"subtree history import"| PLAT
+```
+
+**Test and orchestration flows**
+
+```mermaid
+flowchart LR
+    BP["bible-project"] -->|"commits and behavior under test"| QA["qa-ceg"]
+    RT["r-theory-rewrite"] -->|"commits and behavior under test"| QA
+    ADM["lampy-admin"] -->|"commits and behavior under test"| QA
+    INST["lampy-installer"] -->|"commits and behavior under test"| QA
+    QA -->|"probes and driver checks against live targets"| BP
+    QA -->|"driver probes - live forum target"| ADM
+    QA -->|"qa-labeled bug reports"| GH["GitHub issues"]
+    GQ["GPT queue"] -->|"paradigm-cleanup gate status"| QA
+    QA -->|"nightly evidence reports"| GQ
+    KIT["Kit"] -->|"approvals"| RAD["rad-pipeline"]
+    GPT["GPT"] -->|"review findings"| RAD
+    CLAUDE["Muse"] -->|"cycle intake and run specifications"| RAD
+    GWEN["Gwen"] -->|"unverified lead notes"| RAD
+    RAD -->|"identity probes - BibleApp QA pilot"| BA["BibleApp"]
+    RAD -.->|"CEG generation gate"| QA
+```
+
+**Publish flows**
+
+```mermaid
+flowchart LR
+    RT["r-theory-rewrite"] -->|"published research pages - GitHub Pages"| READ["Public readers"]
+    RT -->|"research pages - manual backup copies"| RMIR["R-Theory"]
+    RMIR -->|"mirrored research pages and tables"| READ
+    RT -->|"site-dist branch files"| ADM["lampy-admin"]
+    ADM -->|"deployed theory site"| READ
+    GEO["geometry-first"] -->|"published proven theorems and tables"| READ
+    EUC["euclid-proofs"] -->|"published proof files and pages"| GH["GitHub"]
+    GEN["genealogy"] -->|"public GEDCOM"| GH
+    GH -->|"served public repository content"| READ
+```
+
+**Runtime flows**
+
+```mermaid
+flowchart LR
+    READ["Bible readers"] -->|"reading and authoring requests"| PWA["BibleApp-pwa"]
+    PWA -->|"corpus, auth, and search API calls"| BP["bible-project website and gateway"]
+    PWA -->|"owner-scoped authoring API calls"| BA["BibleApp Express API"]
+    BP -->|"website pages and JSON API responses"| READ
+    BP -->|"identity tokens for verification"| BA
+    GPT["ChatGPT apps"] -->|"MCP tool calls - OAuth"| BP
+    CLAUDE["Muse"] -->|"MCP tool calls and inbox messages"| BP
+    BP -->|"gateway tool results"| GPT
+    BP -->|"tool results and inbox acknowledgements"| CLAUDE
+    FORUM["Lampy forum - lampy-admin"] -->|"forum pages and posts"| READ
+    READ -->|"per-page comment requests"| FORUM
+    OLL["Ollama service"] -->|"embedding vectors"| BP
+```
+
+### 1c. Deployment view
+
+Where each family actually runs. This is a placement view, not a data-flow view; flows are in sections 1, 1a, and 1b.
+
+| Location | What runs or lives there | Source |
+|---|---|---|
+| Lampy WSL distro (Kit's laptop) | bible-project Flask website and MCP gateway; BibleApp Express API (`bible-app-api`, Supervisor, Apache `/api/` proxy); the Lampy forum and admin console (lampy-admin); the PostgreSQL estate (`bible`, `bible_app`, `bible_search_prod_20261111`, Hebrew variant shadow DB, forum DB, `artifact_catalog`); Ollama embedding/chat service; Apache James mail; the gpt-queue store; qa-ceg nightly runs against live targets; the rad-pipeline on-demand runner (`/home/mcpgw/projects/rad-pipeline/`, user `radpipe`, no daemon) | bible-platform doc; lampy-admin doc and its `docs/platform-architecture.md` platform SAD; qa-ceg and rad-pipeline docs |
+| Vercel | BibleApp-pwa production static client; BibleApp frontend static build | BibleApp-pwa § Current production deployment; BibleApp § Current request/data flows |
+| GitHub | All 20 account repositories (source of truth for code and these docs); release assets (installer chunks, lampy-deps `build-deps-v1`); qa-labeled issues; GitHub Pages serves r-theory-rewrite | Repo docs throughout |
+| Docker Hub and GHCR | `lampy-single` container image (`kitcosby/lampy-single` on Docker Hub; `ghcr.io/cosbykit-afk/lampy-single` on GHCR — see finding R7) | lampy-single context diagram |
+| Windows host (end user) | lampy-installer runs here; WSL2 hosts the distro; Task Scheduler boot tasks (LampyStackBoot, LampyNetRebind); lampy-admin Windows dashboard on 127.0.0.1:8899 | lampy-installer and lampy-admin docs |
+| Local workstations and the Muse VM | geometry-first compute (SageMath on the laptop WSL, Free Pascal on VM and laptop); euclid-proofs local working tree (`euclid_work`); genealogy private working file; Muse's diagram-maintenance and gateway client work | geometry-first, euclid-proofs, genealogy docs; this doc's maintenance record |
+| External services | ChatGPT (MCP client and review partner), WolframAlpha (euclid numeric checks), Ancestry.com (genealogy reference exports), Google Fonts (PWA typefaces), Desmos (rewrite page widgets), Google Docs and Drive (manuscript and control docs, read-only) | Per-repo context diagrams |
 
 ## 2. Level-1 data flow diagram
 
@@ -494,6 +686,25 @@ Cross-database links (by design, not by foreign key):
 - `r-theory-rewrite -> lampy-admin`: the console pulls the site-dist branch and deploys the static theory site; no shared database involved.
 - `qa-ceg -> GitHub issues`: the QA system files `qa`-labeled bug reports on r-theory-rewrite, lampy-installer, bible-project, and qa-ceg itself (forum/profile are ledger-only, no repo); a private `bugs.db` stays synced two-way with GitHub.
 
+## 4. Reconciliation appendix (2026-12-08 system-context build)
+
+Two-way check: every inter-repo flow in the 19 maintained repos' own architecture docs was extracted into the section 1a inventory, and every flow drawn in section 1 traces to an inventory row or a repo-doc external flow. Findings:
+
+- **R1 — bible-platform was missing at system level.** The monorepo was created 2026-12-05 and joined the maintained set 2026-12-08; the previous system context (built 2026-11-14) predates it. It is now drawn, including the subtree-consolidation flow (inventory row 2). Its subtree docs and the standalone repos' docs are both maintained; the platform doc models the platform level and defers component detail to the subtree docs (OBSERVED, bible-platform grounding notes).
+- **R2 — Muse and Gwen were absent as external entities.** bible-platform, rad-pipeline, and gwen-training all draw them; the old system context had neither. Both are now drawn with their documented flows (gateway MCP and inbox, RAD cycle intake, curriculum explanations, Gwen runner).
+- **R3 — Vercel was absent.** BibleApp-pwa's production deployment and BibleApp's frontend build both target Vercel (their own docs); the old context drew the PWA straight to readers. Vercel is now an external entity with both deployment flows.
+- **R4 — The installer-to-bible-project flow pointed the wrong way.** The old context drew lampy-installer → bible-project labeled "Bible website files on fresh install (v2)". lampy-installer's own doc shows the files flowing bible-project → installer (the installer requests; the repo serves `app_v2.py` and `papyrus-tile.png`). Corrected to the data-flow direction (inventory row 8).
+- **R5 — BibleApp API contract: the two docs disagree, flagged not resolved.** The standalone BibleApp doc (2026-11-07) records a health-check-only API contract; the bible-platform doc (2026-12-08), reading `BibleApp/lib/api-spec/openapi.yaml`, records the health check plus three Hebrew vowel-variant lexicon endpoints and explicitly notes it supersedes the standalone doc on this point. The system view follows the code-governed platform reading; the standalone BibleApp doc still needs its own refresh.
+- **R6 — The gateway README contradicts the gateway code.** `bible-project/mcp-gateway/README.md` still describes the 2026-11-12 read-only phase (11 tools, read-only scope); the code at HEAD is v2.0.0 with 31 tools and three privilege tiers (flagged in bible-platform's grounding notes). System diagrams follow the code.
+- **R7 — lampy-single's GHCR path carries the old account name.** Its own doc publishes `ghcr.io/cosbykit-afk/lampy-single:latest` while the Docker Hub image is `kitcosby/lampy-single:latest`. Drawn as documented in section 1c; flagged here as a stale account reference in the source doc, not corrected at system level.
+- **R8 — qa-ceg's nightly gate reads a superseded queue location.** qa-ceg's doc (updated 2026-12-08) models `qa-nightly.sh` grepping the active gpt-queue `QUEUE.md` for the paradigm-cleanup status line; since the 2026-12-07 queue reorganization that status lives in `QUEUE-COMPLETED-LOG.md`, so the preflight blocks structurally. The system diagrams draw the gate as documented (inventory rows 16–17) with the defect recorded here and in qa-ceg's own grounding notes; the script was not edited.
+- **R9 — rad-pipeline's status was stale in this document.** The 2026-11-14 and 2026-12-05 revision blocks below describe it as pending Kit's decision; Kit ruled on 2026-12-05 and its first program architecture doc was pushed 2026-12-08. It is drawn as a maintained subsystem; the older blocks stand as history.
+- **R10 — euclid-proofs' lookup flow had no system counterpart.** euclid-proofs' own context sends "lookup answers" to R Theory proof work; no repo doc on the receiving side names it. Drawn dotted to the R Theory family (inventory row 24) and marked as documented on the euclid-proofs side only.
+- **R11 — lampy-temp-backup's restore direction remains INFERRED.** Unchanged from previous revisions: the repo is a verified snapshot of the forum-stack tree; no restore procedure has been observed. Drawn dotted.
+- **R12 — The level-1 DFD (section 2) keeps a narrower external set.** Section 2 was built earlier on 2026-12-08 from the store inventory and uses the old context's entities; the rebuilt section 1 names additional externals (Muse, Gwen, Vercel, Ancestry, WolframAlpha, compute engines, Desmos, the GPT queue). The DFD's processes and stores are unaffected; aligning its entity set is a candidate for the next revision, recorded here rather than silently mixing the two.
+
+Flows verified both ways (present in a repo doc and in section 1): rows 1–27 of the inventory. No repo doc was found claiming an inter-repo flow that this build omitted; the disagreements found are R4–R8 above.
+
 ## Grounding notes
 
 - OBSERVED: every repo's purpose, file tree, and README-derived flows come from the per-repo drafts in ~/workspace/sad-docs/drafts/, each researched via the GitHub API (README + recursive tree + key files).
@@ -516,3 +727,7 @@ Cross-database links (by design, not by foreign key):
 - OBSERVED (2026-11-14 run, GitHub account listing via search): the account lists 19 repositories — the 17 maintained repos, the excluded `rtheory-` archive, and NEW `rad-pipeline` (created 2026-11-13T00:18:55Z, public, main). rad-pipeline's README and `docs/` listing were read at HEAD (README-WP2/WP3/WP4, docs/ARCHITECTURE.md 15,160 B, CONTRACTS, STATE-MACHINE, IMPLEMENTATION-PLAN, INTEGRATION-MAP, DECISIONS; `radpipe/` stage modules; `schemas/`). It is inventoried in this revision but NOT added to the maintained-diagram set — that is Kit's decision, flagged this run (same treatment as geometry-first 2026-10-24 and BibleApp 2026-11-07 before their approvals).
 - OBSERVED (2026-11-14 run, commit review since the 2026-11-07 watermarks): bible-project 274 commits on master (MCP gateway Phases 4–5, Flask JSON auth + identity-token issuer + ownership enforcement, word-ID phrase endpoint, schema governance to 46 tables, hidden-verse repair, Hebrew variant search production promotion — detail in bible-project's own doc, updated this run); BibleApp 55 commits (identity/authoring merges PRs #10–#12, shadow-API verification 45/45 — its doc updated this run); BibleApp-pwa 58 commits (account-backed authoring, Hebrew spelling search mode, Vercel production deployment — its in-repo doc was updated by those same commits and is current at HEAD f6515c12, verified against `sw.js` byot-v20/byot-api-v3 and `config.js` bases; no diagram push needed); qa-ceg 5 commits (doctrine + graph split — its doc updated this run); r-theory-rewrite 3 commits (site snapshot, search repoint, works-cited reference — content only, no diagram change). All other maintained repos: 0 commits since their watermarks.
 - OMITTED deliberately: the Facebook R Theory group, Tailscale, and Toetop host details are deployment/operations context, not repository architecture, and were not observed in the repos themselves. (The LampyNetRebind task's Tailscale IP query is in scope because it is implemented in lampy-installer's own scripts.)
+
+- OBSERVED (2026-12-08 system-context build): all 19 maintained repos' `docs/architecture.md` were fetched at their current HEADs and their context diagrams, relationship sections, and grounding notes extracted into the section 1a inventory. bible-platform's doc (pushed 2026-12-08, commit 0c33ab84) supplied the monorepo, gateway, and Vercel flows; rad-pipeline's doc (pushed 2026-12-08, commit b51d824b) the orchestration flows; qa-ceg's doc as updated 2026-12-08 (commit 73ec512c) the perform-driver and nightly-gate flows.
+- OBSERVED: external entities added in this build are each drawn by at least one repo doc — Muse and the ChatGPT MCP clients (bible-platform), Gwen (rad-pipeline, gwen-training), Vercel (BibleApp, BibleApp-pwa), Ancestry dot com (genealogy), WolframAlpha (euclid-proofs), SageMath and Free Pascal compute engines (geometry-first), Desmos and the Google Docs manuscript (r-theory-rewrite), the GPT queue (qa-ceg).
+- INFERRED: the family groupings in section 1 are this document's organizational choice, following the families the repo docs themselves declare; no repo doc prescribes the system-level grouping.
