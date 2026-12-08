@@ -1,10 +1,12 @@
-Living document — update these diagrams when adding features.
+Living document — last reviewed 2026-12-08 (Level-1 DFD added in this revision) — update these diagrams when adding features.
 
 # cosbykit-afk — System-wide architecture
 
 Profile-level view of the 19-repository `kitcosby` ecosystem as inventoried on 2026-11-04 and re-checked 2026-11-14: how research, applications, infrastructure, and external services relate. Repository roles are not interchangeable: mirrors, historical snapshots, distinct deployment targets, and separate proof corpora remain identified as such.
 
 Repo families: **Bible corpus** (Bible, bible-project), **Bible applications** (BibleApp, BibleApp-pwa), **R Theory** (r-theory-rewrite, R-Theory, rtheory-), **Lampy** (lampy-installer, lampy-admin, lampy-single, lampy-deps, lampy-temp-backup), **QA** (qa-ceg), **Orchestration** (rad-pipeline), and **Research/ops** (euclid-proofs, genealogy, gwen-training, geometry-first). `cosbykit-afk` holds this ecosystem documentation.
+
+**2026-12-08 revision:** Level-1 data flow diagram added as section 2 (section 1 context diagram and the database/ERD documentation, now section 3, are unchanged in content). The DFD is built bottom-up from the data stores inventoried in section 3a and uses the context diagram's external entities.
 
 **2026-12-05 revision:** (1) **bible-project MCP gateway grew from 14 to 19 tools** (LAMPY-CR-001, PR #37 merged 2026-12-04): five dedicated inbox tools (`inbox_status`, `inbox_read`, `inbox_diagnostics` read-only; `inbox_ack`, `inbox_send` write) serve the Muse→GPT channel held in the deployment's gpt-queue (inbox message files + acknowledgement directory, accessed through pinned no-follow descriptors) — the gateway is now also the plugin-side endpoint of the Muse↔GPT queue channel. Hidden-verse suppression in the bible-project website was retired the same day (PR #38, Kit ruling); the `verses.hidden` column is retained inert. (2) **qa-ceg production set** (PRs #3/#4, 2026-12-04): the CEG model grew from 16 to **22 graphs** — bible-project splits now include api and greek (8 graphs), and a new target area models the gateway's PR #33 surface (4 graphs) — and two previously Lampy-local components gained a canonical home in qa-ceg: `ceg_api.py` (dependency-free HTTP API serving suite lists and run XML from the graphs) and `qa-nightly.sh` (preflight-by-default nightly orchestrator gated on the GPT queue's paradigm-cleanup status line, writing evidence reports into the queue). (3) Account re-check 2026-12-05: still 19 repositories (17 maintained + `rtheory-` archive + rad-pipeline pending Kit's decision).
 
@@ -116,9 +118,136 @@ flowchart TB
     GH -->|"serves public repos"| Readers
 ```
 
-## 2. Systemwide database documentation
+## 2. Level-1 data flow diagram
 
-### 2a. Data store inventory
+Decomposition of the context diagram (section 1) into the estate's major subsystems. External entities are named exactly as in the context diagram; data stores D1–D19 correspond to the stores inventoried in section 3a. Every process has at least one input and one output, and every flow is labeled with the data it carries.
+
+```mermaid
+flowchart TB
+    Kit["Kit - developer and researcher"]
+    Readers["End users and readers"]
+    GH["GitHub"]
+    DH["Docker Hub and GHCR"]
+    SRC["Public data sources"]
+    OLL["Ollama model distribution"]
+    GPT["ChatGPT - architecture, testing, and evidence-review partner"]
+
+    P1["1.0 Build and maintain the Bible corpus"]
+    P2["2.0 Serve the Bible website and JSON API"]
+    P3["3.0 Provide Bible application authoring"]
+    P4["4.0 Publish and deploy R Theory research"]
+    P5["5.0 Install and administer the Lampy stack"]
+    P6["6.0 Provide MCP gateway access to the estate"]
+    P7["7.0 Model and test systems with CEG QA"]
+    P8["8.0 Orchestrate evidence-first work"]
+    P9["9.0 Maintain research and operations corpora"]
+
+    D1[("D1 bible.db - frozen v1 corpus")]
+    D2[("D2 bible_v2.db - Bible build corpus")]
+    D3[("D3 bible - live Bible corpus, PostgreSQL")]
+    D4[("D4 bible_app - Bible application data, PostgreSQL")]
+    D5[("D5 Spelling-variant search database")]
+    D6[("D6 Hebrew variant shadow database")]
+    D7[("D7 Forum database")]
+    D8[("D8 Euclid vectors and claim ledger files")]
+    D9[("D9 Public GEDCOM and genealogy change ledger")]
+    D10[("D10 Installer manifest and release assets")]
+    D11[("D11 R Theory document tree and research mirror files")]
+    D12[("D12 Theorem and table files")]
+    D13[("D13 CEG model files and generated test suites")]
+    D14[("D14 Bug database and ledger")]
+    D15[("D15 MCP gateway runtime stores")]
+    D16[("D16 RAD pipeline contracts and evidence")]
+    D17[("D17 BibleApp workspace and PWA browser-local stores")]
+    D18[("D18 Lampy build and snapshot files")]
+    D19[("D19 Gwen-training curriculum documents")]
+
+    SRC -->|"OSHB, KJV, and YLT source texts and Greek source texts"| P1
+    Kit -->|"corpus maintenance instructions"| P1
+    D1 -->|"frozen v1 corpus lineage data"| P1
+    P1 -->|"normalized corpus records"| D2
+    D2 -->|"synced corpus, variant, and Greek data"| P1
+    P1 -->|"live corpus data"| D3
+    P1 -->|"spelling-variant embeddings and search copies"| D5
+    P1 -->|"Hebrew variant snapshot data"| D6
+    P1 -->|"verse embedding data"| D3
+
+    Readers -->|"corpus read and search requests"| P2
+    D3 -->|"corpus verses, words, and search results"| P2
+    D4 -->|"user accounts, translations, and word choices"| P2
+    D5 -->|"spelling-variant search results"| P2
+    P2 -->|"translation website pages and JSON API responses"| Readers
+    P2 -->|"user translations, word choices, and reading positions"| D4
+    P2 -->|"Flask identity tokens"| P3
+
+    Readers -->|"sign-in and authoring requests"| P3
+    D6 -->|"Hebrew vowel-variant data"| P3
+    D17 -->|"workspace application and browser-local rendering choices"| P3
+    P3 -->|"owner-scoped authored translations"| Readers
+    P3 -->|"owner-scoped translation data"| D4
+    P3 -->|"workspace and client state updates"| D17
+
+    Kit -->|"research manuscripts and site updates"| P4
+    D11 -->|"document tree, sections, figures, and mirror pages"| P4
+    P4 -->|"revised document tree and research mirror files"| D11
+    P4 -->|"published research pages and site-dist deployment files"| GH
+    P4 -->|"deployed theory site and forum content"| P5
+
+    Kit -->|"installation and administration instructions"| P5
+    GH -->|"release chunks and repository files"| P5
+    OLL -->|"model distribution assets"| P5
+    D10 -->|"installer manifest and chunk metadata"| P5
+    D18 -->|"build context, dependency assets, and snapshot files"| P5
+    D7 -->|"forum users, threads, and posts"| P5
+    P5 -->|"install log records"| D10
+    P5 -->|"forum account and content records"| D7
+    P5 -->|"revised build and snapshot files"| D18
+    P5 -->|"container image"| DH
+    P5 -->|"forum, console, and deployed theory site services"| Readers
+    P5 -->|"installation and administration status"| Kit
+
+    GPT -->|"MCP tool calls and inbox messages"| P6
+    D15 -->|"hashed access tokens and OAuth client records"| P6
+    D3 -->|"SELECT-only corpus query results"| P6
+    P6 -->|"gateway tool results and inbox acknowledgements"| GPT
+    P6 -->|"token, OAuth, and inbox acknowledgement records"| D15
+    P6 -->|"authorized filesystem, git, and service-probe results"| Kit
+
+    P2 -->|"commits and behavior under test"| P7
+    P4 -->|"commits and behavior under test"| P7
+    P5 -->|"commits and behavior under test"| P7
+    D13 -->|"CEG graphs and generated test suites"| P7
+    D14 -->|"bug records and ledger entries"| P7
+    P7 -->|"revised CEG graphs and generated test suites"| D13
+    P7 -->|"revised bug records and ledger entries"| D14
+    P7 -->|"qa-labeled issues"| GH
+    P7 -->|"QA report with repro steps"| Kit
+
+    Kit -->|"approvals"| P8
+    GPT -->|"queue tasks, reviews, and merges"| P8
+    D16 -->|"stage contracts, schemas, and evidence records"| P8
+    P8 -->|"revised contracts and appended evidence records"| D16
+    P8 -->|"pilot QA work assignments"| P3
+    P8 -->|"CEG generation gate requests"| P7
+    P8 -->|"acceptance evidence"| GPT
+
+    Kit -->|"research and source material"| P9
+    SRC -->|"public source material"| P9
+    D8 -->|"Euclid chunks and claim status records"| P9
+    D9 -->|"GEDCOM persons, families, and change ledger entries"| P9
+    D12 -->|"theorems, validated tables, and proof scripts"| P9
+    D19 -->|"lessons, lesson plans, and prompts"| P9
+    P9 -->|"revised Euclid chunks and claim ledger files"| D8
+    P9 -->|"verified GEDCOM and change ledger updates"| D9
+    P9 -->|"proved theorems, tables, and proof scripts"| D12
+    P9 -->|"revised curriculum documents"| D19
+    P9 -->|"proof archives and public GEDCOM"| GH
+    GH -->|"served public repository content"| Readers
+```
+
+## 3. Systemwide database documentation
+
+### 3a. Data store inventory
 
 | Store | Owning repo(s) | Key entities | Notes |
 |---|---|---|---|
@@ -151,7 +280,7 @@ flowchart TB
 | Hebrew variant shadow database | bible-project / BibleApp | bible_hebrew_variant_shadow_20261107 (PostgreSQL): variant group/member tables | Frozen 2026-11-07 snapshot estate, excluded from synchronization by design; backs BibleApp's read-only Hebrew vowel-variant routes |
 | RAD pipeline contracts and evidence | rad-pipeline | schemas/ (versioned JSON schemas), radpipe/ stage modules (intake, contracts, evidence, scheduler, adapters, reconciliation, acceptance) | Repo holds contracts, schemas, and docs; the runner executes on demand in the Lampy distro under `/home/mcpgw/projects/rad-pipeline/` (unprivileged user `radpipe`, no daemon). Evidence is append-only and content-hashed per the repo README |
 
-### 2b. Cross-system entity relationships
+### 3b. Cross-system entity relationships
 
 Key entities per database and how they relate within and across systems.
 
