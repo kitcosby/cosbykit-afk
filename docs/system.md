@@ -1,4 +1,4 @@
-Living document — last reviewed 2026-12-08 (system-of-systems context build; level-1 DFD added earlier the same day) — update these diagrams when adding features.
+Living document — last reviewed 2026-12-08 (system-of-systems context build; level-1 DFD aligned to the section 1 inventory in the same-day R12 closure) — update these diagrams when adding features.
 
 # cosbykit-afk — System-wide architecture
 
@@ -312,17 +312,27 @@ Where each family actually runs. This is a placement view, not a data-flow view;
 
 ## 2. Level-1 data flow diagram
 
-Decomposition of the context diagram (section 1) into the estate's major subsystems. External entities are named exactly as in the context diagram; data stores D1–D19 correspond to the stores inventoried in section 3a. Every process has at least one input and one output, and every flow is labeled with the data it carries.
+Decomposition of the context diagram (section 1) into the estate's major subsystems. External entities are named exactly as in the context diagram — all 17 of them, since the 2026-12-08 alignment revision that closed finding R12 (section 4). Data stores D1–D19 correspond to the stores inventoried in section 3a; D20 (`artifact_catalog`) is the shared store named in sections 1a and 1c. Every process has at least one input and one output, and every flow is labeled with the data it carries. The table after the diagram traces every section 1a inventory row to its path through this DFD.
 
 ```mermaid
 flowchart TB
     Kit["Kit - developer and researcher"]
     Readers["End users and readers"]
+    WINUSER["End users on Windows"]
+    GPT["ChatGPT and GPT - architecture partner and MCP app clients"]
+    CLAUDE["Muse - agent collaborator"]
+    GWEN["Gwen - assistant"]
     GH["GitHub"]
+    VERCEL["Vercel"]
     DH["Docker Hub and GHCR"]
-    SRC["Public data sources"]
-    OLL["Ollama model distribution"]
-    GPT["ChatGPT - architecture, testing, and evidence-review partner"]
+    SRC["Public-domain source corpora"]
+    ANCESTRY["Ancestry dot com"]
+    WOLFRAM["WolframAlpha"]
+    COMPUTE["Local compute engines - SageMath and Free Pascal"]
+    OLLAMA["Ollama service - Lampy-local models and embeddings"]
+    GPTQ["GPT queue - Lampy gpt-queue store"]
+    GDOCS["Manuscript and control docs - Google Docs and Drive, read-only"]
+    DESMOS["Desmos"]
 
     P1["1.0 Build and maintain the Bible corpus"]
     P2["2.0 Serve the Bible website and JSON API"]
@@ -353,24 +363,29 @@ flowchart TB
     D17[("D17 BibleApp workspace and PWA browser-local stores")]
     D18[("D18 Lampy build and snapshot files")]
     D19[("D19 Gwen-training curriculum documents")]
+    D20[("D20 artifact_catalog - artifact catalog, PostgreSQL")]
 
     SRC -->|"OSHB, KJV, and YLT source texts and Greek source texts"| P1
     Kit -->|"corpus maintenance instructions"| P1
     D1 -->|"frozen v1 corpus lineage data"| P1
+    OLLAMA -->|"verse embedding vectors - nomic-embed-text"| P1
     P1 -->|"normalized corpus records"| D2
     D2 -->|"synced corpus, variant, and Greek data"| P1
     P1 -->|"live corpus data"| D3
+    P1 -->|"verse embedding data"| D3
     P1 -->|"spelling-variant embeddings and search copies"| D5
     P1 -->|"Hebrew variant snapshot data"| D6
-    P1 -->|"verse embedding data"| D3
 
     Readers -->|"corpus read and search requests"| P2
+    OLLAMA -->|"query embedding vectors - nomic-embed-text"| P2
     D3 -->|"corpus verses, words, and search results"| P2
     D4 -->|"user accounts, translations, and word choices"| P2
     D5 -->|"spelling-variant search results"| P2
     P2 -->|"translation website pages and JSON API responses"| Readers
     P2 -->|"user translations, word choices, and reading positions"| D4
     P2 -->|"Flask identity tokens"| P3
+    P2 -->|"current Bible website files - app_v2.py, papyrus-tile.png"| P5
+    P2 -->|"commits and behavior under test"| P7
 
     Readers -->|"sign-in and authoring requests"| P3
     D6 -->|"Hebrew vowel-variant data"| P3
@@ -378,54 +393,85 @@ flowchart TB
     P3 -->|"owner-scoped authored translations"| Readers
     P3 -->|"owner-scoped translation data"| D4
     P3 -->|"workspace and client state updates"| D17
+    P3 -->|"Vite static frontend build and PWA static deployment"| VERCEL
+    VERCEL -->|"hosted app shells"| Readers
+    P3 -->|"baseline identity, artifact inventory, and test results"| P8
 
     Kit -->|"research manuscripts and site updates"| P4
+    GDOCS -->|"source manuscript text and control state - read-only"| P4
     D11 -->|"document tree, sections, figures, and mirror pages"| P4
+    P9 -.->|"lookup answers for R Theory proof work - euclid-proofs side only"| P4
     P4 -->|"revised document tree and research mirror files"| D11
     P4 -->|"published research pages and site-dist deployment files"| GH
     P4 -->|"deployed theory site and forum content"| P5
+    P4 -->|"commits and behavior under test"| P7
+    DESMOS -->|"live calculator widgets - embedded in published research pages"| Readers
 
+    WINUSER -->|"install parameters and uninstall requests"| P5
     Kit -->|"installation and administration instructions"| P5
-    GH -->|"release chunks and repository files"| P5
-    OLL -->|"model distribution assets"| P5
+    GH -->|"release manifest, image chunks, and repository files"| P5
+    OLLAMA -->|"model data, embeddings, and chat replies"| P5
+    GWEN -->|"admin work on the Lampy stack"| P5
     D10 -->|"installer manifest and chunk metadata"| P5
-    D18 -->|"build context, dependency assets, and snapshot files"| P5
+    D18 -->|"build context and dependency assets"| P5
+    D18 -.->|"forum-stack snapshot - restore direction inferred"| P5
     D7 -->|"forum users, threads, and posts"| P5
+    Readers -->|"comment post and get requests per page slug"| P5
+    P7 -->|"driver probes - live forum target"| P5
+    P5 -->|"progress output, install log, and generated passwords shown once"| WINUSER
     P5 -->|"install log records"| D10
     P5 -->|"forum account and content records"| D7
     P5 -->|"revised build and snapshot files"| D18
     P5 -->|"container image"| DH
     P5 -->|"forum, console, and deployed theory site services"| Readers
+    P5 -->|"comment thread data"| Readers
     P5 -->|"installation and administration status"| Kit
+    P5 -->|"commits and behavior under test"| P7
 
-    GPT -->|"MCP tool calls and inbox messages"| P6
+    GPT -->|"MCP tool calls with OAuth authorization - gateway"| P6
+    CLAUDE -->|"MCP tool calls and inbox messages - gateway"| P6
+    GPTQ -->|"inbox messages and queue state"| P6
     D15 -->|"hashed access tokens and OAuth client records"| P6
     D3 -->|"SELECT-only corpus query results"| P6
-    P6 -->|"gateway tool results and inbox acknowledgements"| GPT
+    D20 -->|"artifact catalog metadata and embedding search results"| P6
+    P6 -->|"gateway tool results"| GPT
+    P6 -->|"tool results and inbox acknowledgements"| CLAUDE
+    P6 -->|"inbox acknowledgements and sent messages"| GPTQ
     P6 -->|"token, OAuth, and inbox acknowledgement records"| D15
+    P6 -->|"catalog updates and embedding indexing records"| D20
     P6 -->|"authorized filesystem, git, and service-probe results"| Kit
 
-    P2 -->|"commits and behavior under test"| P7
-    P4 -->|"commits and behavior under test"| P7
-    P5 -->|"commits and behavior under test"| P7
+    GPTQ -->|"queue status lines - paradigm-cleanup gate"| P7
     D13 -->|"CEG graphs and generated test suites"| P7
     D14 -->|"bug records and ledger entries"| P7
+    GH -->|"issue state for sync"| P7
+    P8 -.->|"CEG generation gate - paradigm-cleanup hold"| P7
     P7 -->|"revised CEG graphs and generated test suites"| D13
     P7 -->|"revised bug records and ledger entries"| D14
     P7 -->|"qa-labeled issues"| GH
-    P7 -->|"QA report with repro steps"| Kit
+    P7 -->|"nightly run evidence reports"| GPTQ
+    P7 -->|"HTTP probes, static checks, and driver probes - live targets"| P2
+    P7 -->|"QA reports with repro steps and perform logs"| Kit
 
-    Kit -->|"approvals"| P8
-    GPT -->|"queue tasks, reviews, and merges"| P8
+    Kit -->|"approval records and release authorizations"| P8
+    GPT -->|"architecture and test review findings"| P8
+    CLAUDE -->|"cycle intake records and run specifications"| P8
+    GWEN -->|"unverified lead notes"| P8
     D16 -->|"stage contracts, schemas, and evidence records"| P8
     P8 -->|"revised contracts and appended evidence records"| D16
-    P8 -->|"pilot QA work assignments"| P3
-    P8 -->|"CEG generation gate requests"| P7
-    P8 -->|"acceptance evidence"| GPT
+    P8 -->|"acceptance reports and blocker notices"| Kit
+    P8 -->|"evidence packages for review"| GPT
+    P8 -->|"run results and evidence records"| CLAUDE
+    P8 -->|"scoped assistance requests"| GWEN
+    P8 -->|"git and HTTP identity probes - BibleApp QA pilot"| P3
 
-    Kit -->|"research and source material"| P9
+    Kit -->|"research material, curriculum, and requests"| P9
     SRC -->|"public source material"| P9
-    D8 -->|"Euclid chunks and claim status records"| P9
+    ANCESTRY -->|"reference GEDCOM export"| P9
+    WOLFRAM -->|"numeric check results"| P9
+    CLAUDE -->|"process explanations"| P9
+    OLLAMA -->|"nomic-embed-text embeddings"| P9
+    D8 -->|"Euclid chunks, claim status, and vector index records"| P9
     D9 -->|"GEDCOM persons, families, and change ledger entries"| P9
     D12 -->|"theorems, validated tables, and proof scripts"| P9
     D19 -->|"lessons, lesson plans, and prompts"| P9
@@ -434,8 +480,54 @@ flowchart TB
     P9 -->|"proved theorems, tables, and proof scripts"| D12
     P9 -->|"revised curriculum documents"| D19
     P9 -->|"proof archives and public GEDCOM"| GH
+    P9 -->|"exact proof scripts and Pascal verification source"| COMPUTE
+    COMPUTE -->|"exact verification results and compiler verdicts"| P9
+    P9 -->|"lesson prompts to the Gwen runner"| GWEN
+    GWEN -->|"run responses"| P9
+    P9 -.->|"private working file upload - planned"| ANCESTRY
+
     GH -->|"served public repository content"| Readers
 ```
+
+**Section 1a inventory rows traced to this DFD:**
+
+| Row | DFD path |
+|---|---|
+| 1 | D1 → 1.0 (frozen v1 corpus lineage) |
+| 2 | One-time consolidation import (2026-12-05), not an ongoing flow — no DFD path; the monorepo is a section 1 subsystem whose live gateway code is carried by 6.0 |
+| 3 | End users and readers → 2.0 (the PWA is the client; its browser-local stores are D17 under 3.0) |
+| 4 | End users and readers → 3.0, with 2.0 → 3.0 identity tokens |
+| 5 | 2.0 → 3.0 (Flask identity tokens) |
+| 6 | 3.0 → Vercel (grouped with row 7 in one labeled flow) |
+| 7 | 3.0 → Vercel (grouped with row 6); Vercel → End users and readers (hosted app shells) |
+| 8 | 2.0 → 5.0 (current Bible website files) |
+| 9 | Inside 5.0 — the installer and the stack it installs are one level-1 process |
+| 10 | Inside 5.0 via D18 — the lampy-deps assets are build files |
+| 11 | 5.0 → Docker Hub and GHCR (container image) |
+| 12 | 4.0 → 5.0 (deployed theory site and forum content) |
+| 13 | D18 ⇢ 5.0, dotted (restore direction inferred — finding R11) |
+| 14 | 2.0, 4.0, and 5.0 → 7.0 (commits and behavior under test) |
+| 15 | 7.0 → 2.0 (probes against live targets); 7.0 → 5.0 (driver probes, live forum target) |
+| 16 | GPT queue → 7.0 (queue status lines — paradigm-cleanup gate) |
+| 17 | 7.0 → GPT queue (nightly run evidence reports) |
+| 18 | 7.0 → GitHub (qa-labeled issues); GitHub → 7.0 (issue state for sync) |
+| 19 | 8.0 → 3.0 (git and HTTP identity probes — BibleApp QA pilot) |
+| 20 | 3.0 → 8.0 (baseline identity, artifact inventory, and test results) |
+| 21 | 8.0 ⇢ 7.0, dotted (CEG generation gate — paradigm-cleanup hold) |
+| 22 | Inside 4.0 via D11 (document tree and research mirror files) |
+| 23 | End users and readers → 5.0 (comment requests); 5.0 → End users and readers (comment thread data) |
+| 24 | 9.0 ⇢ 4.0, dotted (lookup answers — euclid-proofs side only, finding R10) |
+| 25 | Gwen → 5.0 (admin work on the Lampy stack) |
+| 26 | ChatGPT and GPT ↔ 6.0 and Muse ↔ 6.0 (MCP calls, inbox messages, results, acknowledgements), with the store side drawn as GPT queue ↔ 6.0 |
+| 27 | GitHub → 5.0 (release manifest, image chunks, and repository files — grouped) |
+
+Grounding for this section:
+
+- OBSERVED: the 17 external entities are copied exactly from section 1's context diagram. The previous DFD's three divergent names are superseded: "Public data sources" → "Public-domain source corpora", "Ollama model distribution" → "Ollama service - Lampy-local models and embeddings", "ChatGPT - architecture, testing, and evidence-review partner" → "ChatGPT and GPT - architecture partner and MCP app clients".
+- OBSERVED: D1–D19 are the section 3a stores, unchanged. D20 (`artifact_catalog`, PostgreSQL) is named as part of the Lampy PostgreSQL estate in section 1a and in the deployment view (section 1c) but has no section 3a row; it is added here so the DFD covers every shared store section 1 names, and the omission in 3a is flagged here rather than edited in this revision.
+- OBSERVED: flows added in this alignment trace to section 1a rows (table above) or to section 1's external flows — Gwen's Lampy admin work and lesson loop (gwen-training), Desmos widgets and the Google Docs manuscript (r-theory-rewrite), WolframAlpha checks (euclid-proofs), the compute engines (geometry-first), Ancestry (genealogy), and the Ollama embedding flows to the corpus build, the website search, the forum stack, and the Euclid vectors.
+- OBSERVED: section 1's single Ollama → bible-project arrow is drawn here as two flows (build-time verse embeddings into 1.0, query-time vectors into 2.0), matching how bible-project's own doc separates corpus build from `/api/search` serving.
+- INFERRED: D18's dotted snapshot flow keeps section 1's inferred restore direction (finding R11); row 24's dotted lookup flow is documented on the euclid-proofs side only (finding R10).
 
 ## 3. Systemwide database documentation
 
@@ -701,7 +793,7 @@ Two-way check: every inter-repo flow in the 19 maintained repos' own architectur
 - **R9 — rad-pipeline's status was stale in this document.** The 2026-11-14 and 2026-12-05 revision blocks below describe it as pending Kit's decision; Kit ruled on 2026-12-05 and its first program architecture doc was pushed 2026-12-08. It is drawn as a maintained subsystem; the older blocks stand as history.
 - **R10 — euclid-proofs' lookup flow had no system counterpart.** euclid-proofs' own context sends "lookup answers" to R Theory proof work; no repo doc on the receiving side names it. Drawn dotted to the R Theory family (inventory row 24) and marked as documented on the euclid-proofs side only.
 - **R11 — lampy-temp-backup's restore direction remains INFERRED.** Unchanged from previous revisions: the repo is a verified snapshot of the forum-stack tree; no restore procedure has been observed. Drawn dotted.
-- **R12 — The level-1 DFD (section 2) keeps a narrower external set.** Section 2 was built earlier on 2026-12-08 from the store inventory and uses the old context's entities; the rebuilt section 1 names additional externals (Muse, Gwen, Vercel, Ancestry, WolframAlpha, compute engines, Desmos, the GPT queue). The DFD's processes and stores are unaffected; aligning its entity set is a candidate for the next revision, recorded here rather than silently mixing the two.
+- **R12 — CLOSED 2026-12-08: the level-1 DFD (section 2) is aligned to the section 1 inventory.** Section 2 was revised the same day on Kit's go-ahead: its external entities are now exactly section 1's 17, named identically (the old DFD's "Public data sources", "Ollama model distribution", and "ChatGPT - architecture, testing, and evidence-review partner" are superseded by the section 1 names); the `artifact_catalog` store named in sections 1a/1c was added as D20 (it still has no section 3a row — flagged in section 2's grounding rather than edited here); the section 1a flows that had no DFD counterpart are drawn (the GPT-queue gate and evidence flows, qa-ceg's live-target probes, the bible-project → installer website-files flow, reader comment requests to the forum, Gwen's Lampy admin work, Vercel hosting, and the dotted euclid lookup and temp-backup restore flows); and a mapping table in section 2 traces every inventory row to a DFD path. The nine processes are unchanged in scope.
 
 Flows verified both ways (present in a repo doc and in section 1): rows 1–27 of the inventory. No repo doc was found claiming an inter-repo flow that this build omitted; the disagreements found are R4–R8 above.
 
