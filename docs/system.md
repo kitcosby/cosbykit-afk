@@ -1,10 +1,14 @@
-Living document — last reviewed 2026-12-12 (gateway mail flow added to the section 1a inventory as row 28, finding R13 opened; new `kitcosby` profile-README repository flagged for Kit's decision) — update these diagrams when adding features.
+Living document — last reviewed 2026-12-19 (diagram-audit rebuild: documentation-home identity corrected to the `kitcosby` account, gateway drawn at its live 35-tool state with the write/admin tier, admin dashboard port corrected to 8900, Apache James mail drawn in sections 1 and 2 closing R13, R-Theory mirror content propagated to sections 1/1b, repo-count inconsistency made explicit as finding R14 with its lead left UNCONFIRMED) — update these diagrams when adding features.
 
 # cosbykit-afk — System-wide architecture
 
+> Identity note: this document lives in the **`kitcosby/cosbykit-afk` repository on the active `kitcosby` GitHub account** — that repository is this estate's documentation home. The separate **`cosbykit-afk` GitHub account** is locked out — FINAL (2026-11-06), its 14 repositories dormant — and is not this document's home; it is drawn in section 1 only as a locked-out marker so the two are not confused.
+
 Profile-level view of the `kitcosby` ecosystem as inventoried on 2026-11-04 and re-checked 2026-12-08: the account lists 21 repositories — 19 in the maintained-diagram set, plus the excluded `rtheory-` archive (not drawn), plus the new `kitcosby` profile-README repository (first commit 2026-12-09; whether it joins the maintained set is Kit's decision, flagged in the 2026-12-12 diagram-maintenance run). How research, applications, infrastructure, and external services relate. Repository roles are not interchangeable: mirrors, historical snapshots, distinct deployment targets, and separate proof corpora remain identified as such.
 
-Repo families: **Bible platform** (bible-platform — the consolidation monorepo — with the standalone Bible, bible-project, BibleApp, BibleApp-pwa), **Lampy** (lampy-installer, lampy-admin, lampy-single, lampy-deps, lampy-temp-backup), **R Theory** (r-theory-rewrite, R-Theory), **QA and orchestration** (qa-ceg, rad-pipeline), **Research and ops** (euclid-proofs, geometry-first, gwen-training), and **Genealogy** (genealogy). `cosbykit-afk` holds this ecosystem documentation.
+Repo families: **Bible platform** (bible-platform — the consolidation monorepo — with the standalone Bible, bible-project, BibleApp, BibleApp-pwa), **Lampy** (lampy-installer, lampy-admin, lampy-single, lampy-deps, lampy-temp-backup), **R Theory** (r-theory-rewrite, R-Theory), **QA and orchestration** (qa-ceg, rad-pipeline), **Research and ops** (euclid-proofs, geometry-first, gwen-training), and **Genealogy** (genealogy). This repository (`kitcosby/cosbykit-afk`, on the active `kitcosby` account) holds this ecosystem documentation.
+
+**2026-12-19 revision (diagram-audit rebuild, closing the six gaps of the 2026-12-18 context-diagram audit, Appendix C §7):** (1) **Documentation-home identity corrected** — section 1's Profile node previously presented `cosbykit-afk` as the estate's living documentation home; the node now names the `kitcosby/cosbykit-afk` repository on the active `kitcosby` account, and the locked-out `cosbykit-afk` account (FINAL 2026-11-06, 14 dormant repositories) is drawn only as a locked-out marker (a dotted annotation link, carrying no data flows). (2) **Gateway drawn at its live state** — v2.1.0, **35 tools** (2026-12-18; `inbox_send_status` the 35th), Full / Data / Read-only tiers, `pg_query` across all 32 non-template databases, and the write/admin tier (`pg_write`, full admin) drawn in sections 1, 1a row 26, 1b, 2, 3a, and 3b; the 2026-12-12 revision's 34-tool state is superseded. (3) **Admin dashboard port corrected** — lampy-admin Windows admin v2 runs on **127.0.0.1:8900**; 8899 is held by artifact-catalog-web. Sections 1c and 3a corrected (section 2's grounding carried no port in this file; the dated 2026-10-24 grounding note below records the v1-era 8899 dashboard as history). (4) **Apache James mail drawn at system level, closing R13** — James (live since 2026-12-07, `lampy.taila7a335.ts.net`, tailnet-only per Kit's 2026-12-09 ruling, seven accounts: kit, muse, gpt, gwen, gemini, grok, claude) is now an external entity in sections 1 and 2 with the lanes' direct mail flows and the gateway's row-28 mail flows; mail is the primary inter-agent channel under the unified mail-first prompt. (5) **R-Theory mirror content propagated** — sections 1 and 1b now carry what section 3a already recorded: BRANCHING.md and the 12 IO-word operator tables (2026-11-03), and mirror content through Book 24 and the IO-word campaign (runs through 2317, PROVED). (6) **Repo-count framing made explicit, not reconciled** — a repo-count note in section 1 states the current header framing (21 total: 19 maintained + `rtheory-` archive + `kitcosby` profile-README, the last drawn dotted outside the boundary as pending Kit's decision) against the earlier dated counts, which stand as history; finding R14 records the inconsistency and the UNCONFIRMED reconciliation lead without applying it. The artifact catalog's database-section row remains as-is by Kit's ruling (pinned; not touched in this revision).
 
 **2026-12-12 revision:** (1) **The MCP gateway gained James mail tools** (bible-platform PR #39, 2026-12-09): gateway v2.1.0, 31 → **34 tools** — `mail_list`/`mail_get` (read-only) and `mail_send` (write) reach the Apache James mail server on the Lampy tailnet address, each caller fenced to its own mailbox by server-side identity. Drawn in bible-platform's own doc this run; at system level it is inventoried as section 1a row 28 and recorded as reconciliation finding R13 (the section 1 context and section 2 DFD do not yet draw James). This supersedes finding R6's version note in part: the platform copy of the gateway is now v2.1.0 with 34 tools (the standalone bible-project copy remains at its own HEAD). (2) **CR-009 GNTS lemma→Strong's bridge** (bible-platform PRs #40–#48, 2026-12-09…11): a new corpus-internal store family in bible-platform's `bible-project/` subtree (bridge table, Dodson and TBESG gloss fallbacks, name-meaning table) serving SBLGNT glosses through the website — no cross-repo flow changes; detail lives in bible-platform's doc. (3) **Account re-check 2026-12-12: 21 repositories** — a new `kitcosby` profile-README repository appeared (first commit 2026-12-09, front-page README + AI acknowledgments); it is not in the maintained set and no diagrams were created for it — Kit's decision.
 
@@ -23,6 +27,8 @@ Repo families: **Bible platform** (bible-platform — the consolidation monorepo
 ## 1. System-wide context diagram
 
 The whole estate as one system: the 19 maintained repositories grouped into their families inside the boundary, with the external entities the repo docs name. Every flow is labeled with the data it carries; two-way exchanges use separate arrows. Dotted flows are intended, planned, or not directly observed (see Grounding notes and section 4). The inter-repo flows drawn here are inventoried, with their sources, in section 1a; section 1b separates them into build, test, publish, and runtime views.
+
+**Repo-count note (2026-12-19, see finding R14):** the account's current framing in this document's header is 21 repositories — 19 in the maintained-diagram set, plus the excluded `rtheory-` archive, plus the `kitcosby` profile-README repository (not in the maintained set; Kit's decision pending, drawn dotted outside the boundary above). The dated revision blocks below record earlier counts (19 total on 2026-11-14 and 2026-12-05; 20 in the 2026-12-08 header) and stand as history, not as the current count. One reconciliation lead is recorded in finding R14 as UNCONFIRMED and is not applied here.
 
 ```mermaid
 flowchart TB
@@ -43,6 +49,7 @@ flowchart TB
     GPTQ["GPT queue - Lampy gpt-queue store"]
     GDOCS["Manuscript and control docs - Google Docs and Drive, read-only"]
     DESMOS["Desmos"]
+    JAMES["Apache James mail server - Lampy, tailnet-only, seven accounts"]
 
     subgraph PLATFAM["Bible platform family"]
         platform["bible-platform - consolidation monorepo"]
@@ -81,8 +88,11 @@ flowchart TB
     end
 
     subgraph PROFFAM["Profile"]
-        profile["cosbykit-afk - this documentation"]
+        profile["kitcosby/cosbykit-afk - this documentation, on the active kitcosby account"]
     end
+
+    kitcosbyprof["kitcosby profile-README repository - NOT in the maintained set, Kit's decision pending"]
+    afkacct["cosbykit-afk GitHub ACCOUNT - locked out, FINAL 2026-11-06, 14 dormant repositories - not this document's home"]
 
     Kit -->|"maintains"| PLATFAM
     Kit -->|"maintains"| LAMPYFAM
@@ -91,6 +101,7 @@ flowchart TB
     Kit -->|"maintains"| RESFAM
     Kit -->|"maintains"| GENFAM
     Kit -->|"owns the profile and this documentation"| PROFFAM
+    Kit -.->|"maintained-set membership pending Kit's decision - not drawn inside the boundary"| kitcosbyprof
 
     SRC -->|"OSHB, KJV, YLT, Greek and witness source texts"| bibleproj
     SRC -->|"v1 build source data - OSHB, KJV, YLT, lexicon"| bible
@@ -112,10 +123,19 @@ flowchart TB
     byotpwa -->|"static deployment"| VERCEL
     VERCEL -->|"hosted app shells"| Readers
 
-    GPT -->|"MCP tool calls with OAuth authorization - gateway"| bibleproj
+    GPT -->|"MCP tool calls with OAuth authorization - gateway v2.1.0, 35 tools, Full/Data/Read-only tiers; pg_query across all 32 non-template databases; pg_write and full admin for Full-tier tokens"| bibleproj
     bibleproj -->|"gateway tool results"| GPT
-    CLAUDE -->|"MCP tool calls and inbox messages - gateway"| bibleproj
+    CLAUDE -->|"MCP tool calls and inbox messages - gateway v2.1.0, 35 tools, incl. inbox_send_status"| bibleproj
     bibleproj -->|"tool results and inbox acknowledgements"| CLAUDE
+    Kit -->|"mail - kit account"| JAMES
+    CLAUDE -->|"mail - claude account"| JAMES
+    GPT -->|"mail - gpt account"| JAMES
+    GWEN -->|"mail - gwen account"| JAMES
+    JAMES -->|"mail delivery - the primary inter-agent channel, mail-first protocol"| Kit
+    JAMES -->|"mail delivery"| CLAUDE
+    JAMES -->|"mail delivery"| GPT
+    JAMES -->|"mail delivery"| GWEN
+    bibleproj -->|"mailbox reads and sends as the caller's own identity - gateway mail tools"| JAMES
 
     WINUSER -->|"install parameters and uninstall requests"| installer
     installer -->|"progress output, install log, and generated passwords shown once"| WINUSER
@@ -137,8 +157,8 @@ flowchart TB
     Kit -->|"audit scripts, pages, and injector scripts"| rtrewrite
     rtrewrite -->|"published research pages - GitHub Pages"| Readers
     DESMOS -->|"live calculator widgets"| Readers
-    rtrewrite -->|"research pages - manual backup copies"| rtheory
-    rtheory -->|"mirrored research pages and tables"| Readers
+    rtrewrite -->|"research pages - manual backup copies, incl. BRANCHING.md and the IO-word tables"| rtheory
+    rtheory -->|"mirrored research pages and tables - incl. BRANCHING.md Lie branching library and 12 IO-word operator tables (2026-11-03), and mirror content through Book 24 and the IO-word campaign (runs through 2317, PROVED)"| Readers
 
     bibleproj -->|"commits and behavior under test"| qaceg
     rtrewrite -->|"commits and behavior under test"| qaceg
@@ -186,6 +206,7 @@ flowchart TB
     OLLAMA -->|"model data, embeddings, and chat replies"| admin
     CLAUDE -->|"architecture documentation maintenance - this document"| profile
     GH -->|"served public repository content"| Readers
+    afkacct -.->|"no flows - locked out, FINAL; shown only to prevent confusion with the kitcosby/cosbykit-afk repository above"| profile
 ```
 
 ### 1a. Inter-repo flow inventory
@@ -219,7 +240,7 @@ Every flow that crosses a repository boundary in section 1, with the repo doc it
 | 23 | Readers (via rewrite pages) | comment post and get requests per page slug; comment thread data back | lampy-admin (Lampy forum) | r-theory-rewrite context (E3 flow) |
 | 24 | euclid-proofs | lookup answers for R Theory proof work (dotted: documented in euclid-proofs only) | R Theory family | euclid-proofs context (E4 flow) |
 | 25 | Gwen runner | admin work | Lampy stack (lampy-admin runtime) | gwen-training context (E4 to E5 flow) |
-| 26 | bible-project (MCP gateway) | Muse-to-GPT inbox messages and acknowledgements, carried for both clients | ChatGPT plugin client and Muse | bible-project context (E15 inbox flows); §3b below |
+| 26 | bible-project (MCP gateway) | Muse-to-GPT inbox messages and acknowledgements, carried for both clients — the gateway is live at v2.1.0 with **35 tools** (2026-12-18; `inbox_send_status` is the 35th), Full / Data / Read-only tiers, `pg_query` across all 32 non-template databases, and a live write/admin tier (`pg_write`, full admin) for Full-tier tokens | ChatGPT plugin client and Muse | bible-project context (E15 inbox flows); §3b below; gateway state per the Lampy platform SAD §4.4 (2026-12-18) |
 | 27 | lampy-admin (console) | self-update release downloads; theory-site deployment pulls | GitHub releases and site-dist files | lampy-admin context (E8 flow) and Relationship section |
 | 28 | bible-platform / bible-project (MCP gateway) | mailbox reads (IMAP) and mail sends as the caller's own identity (SMTP submission) | Apache James mail server (Lampy deployment service, not a repository) | bible-platform context and DFD (2026-12-12 revision); gateway.py mail section |
 
@@ -271,8 +292,8 @@ flowchart LR
 ```mermaid
 flowchart LR
     RT["r-theory-rewrite"] -->|"published research pages - GitHub Pages"| READ["Public readers"]
-    RT -->|"research pages - manual backup copies"| RMIR["R-Theory"]
-    RMIR -->|"mirrored research pages and tables"| READ
+    RT -->|"research pages - manual backup copies, incl. BRANCHING.md and the IO-word tables"| RMIR["R-Theory"]
+    RMIR -->|"mirrored research pages and tables - incl. BRANCHING.md and 12 IO-word tables (2026-11-03); mirror content through Book 24 and the IO-word campaign (runs through 2317, PROVED)"| READ
     RT -->|"site-dist branch files"| ADM["lampy-admin"]
     ADM -->|"deployed theory site"| READ
     GEO["geometry-first"] -->|"published proven theorems and tables"| READ
@@ -290,10 +311,14 @@ flowchart LR
     PWA -->|"owner-scoped authoring API calls"| BA["BibleApp Express API"]
     BP -->|"website pages and JSON API responses"| READ
     BP -->|"identity tokens for verification"| BA
-    GPT["ChatGPT apps"] -->|"MCP tool calls - OAuth"| BP
+    GPT["ChatGPT apps"] -->|"MCP tool calls - OAuth; gateway v2.1.0, 35 tools, tiered incl. pg_write / full admin"| BP
     CLAUDE["Muse"] -->|"MCP tool calls and inbox messages"| BP
     BP -->|"gateway tool results"| GPT
     BP -->|"tool results and inbox acknowledgements"| CLAUDE
+    JAMES["Apache James mail - tailnet-only, seven accounts"] -->|"mail delivery - primary inter-agent channel (mail-first protocol)"| CLAUDE
+    CLAUDE -->|"mail - claude account"| JAMES
+    GPT -->|"mail - gpt account"| JAMES
+    BP -->|"mailbox reads and sends as the caller's own identity - gateway mail tools"| JAMES
     FORUM["Lampy forum - lampy-admin"] -->|"forum pages and posts"| READ
     READ -->|"per-page comment requests"| FORUM
     OLL["Ollama service"] -->|"embedding vectors"| BP
@@ -307,15 +332,15 @@ Where each family actually runs. This is a placement view, not a data-flow view;
 |---|---|---|
 | Lampy WSL distro (Kit's laptop) | bible-project Flask website and MCP gateway; BibleApp Express API (`bible-app-api`, Supervisor, Apache `/api/` proxy); the Lampy forum and admin console (lampy-admin); the PostgreSQL estate (`bible`, `bible_app`, `bible_search_prod_20261111`, Hebrew variant shadow DB, forum DB, `artifact_catalog`); Ollama embedding/chat service; Apache James mail; the gpt-queue store; qa-ceg nightly runs against live targets; the rad-pipeline on-demand runner (`/home/mcpgw/projects/rad-pipeline/`, user `radpipe`, no daemon) | bible-platform doc; lampy-admin doc and its `docs/platform-architecture.md` platform SAD; qa-ceg and rad-pipeline docs |
 | Vercel | BibleApp-pwa production static client; BibleApp frontend static build | BibleApp-pwa § Current production deployment; BibleApp § Current request/data flows |
-| GitHub | All 20 account repositories (source of truth for code and these docs); release assets (installer chunks, lampy-deps `build-deps-v1`); qa-labeled issues; GitHub Pages serves r-theory-rewrite | Repo docs throughout |
+| GitHub | All 21 account repositories (source of truth for code and these docs); release assets (installer chunks, lampy-deps `build-deps-v1`); qa-labeled issues; GitHub Pages serves r-theory-rewrite | Repo docs throughout |
 | Docker Hub and GHCR | `lampy-single` container image (`kitcosby/lampy-single` on Docker Hub; `ghcr.io/cosbykit-afk/lampy-single` on GHCR — see finding R7) | lampy-single context diagram |
-| Windows host (end user) | lampy-installer runs here; WSL2 hosts the distro; Task Scheduler boot tasks (LampyStackBoot, LampyNetRebind); lampy-admin Windows dashboard on 127.0.0.1:8899 | lampy-installer and lampy-admin docs |
+| Windows host (end user) | lampy-installer runs here; WSL2 hosts the distro; Task Scheduler boot tasks (LampyStackBoot, LampyNetRebind); lampy-admin Windows dashboard **v2 on 127.0.0.1:8900** (port 8899 is held by artifact-catalog-web) | lampy-installer and lampy-admin docs |
 | Local workstations and the Muse VM | geometry-first compute (SageMath on the laptop WSL, Free Pascal on VM and laptop); euclid-proofs local working tree (`euclid_work`); genealogy private working file; Muse's diagram-maintenance and gateway client work | geometry-first, euclid-proofs, genealogy docs; this doc's maintenance record |
 | External services | ChatGPT (MCP client and review partner), WolframAlpha (euclid numeric checks), Ancestry.com (genealogy reference exports), Google Fonts (PWA typefaces), Desmos (rewrite page widgets), Google Docs and Drive (manuscript and control docs, read-only) | Per-repo context diagrams |
 
 ## 2. Level-1 data flow diagram
 
-Decomposition of the context diagram (section 1) into the estate's major subsystems. External entities are named exactly as in the context diagram — all 17 of them, since the 2026-12-08 alignment revision that closed finding R12 (section 4). Data stores D1–D19 correspond to the stores inventoried in section 3a; D20 (`artifact_catalog`) is the shared store named in sections 1a and 1c. Every process has at least one input and one output, and every flow is labeled with the data it carries. The table after the diagram traces every section 1a inventory row to its path through this DFD.
+Decomposition of the context diagram (section 1) into the estate's major subsystems. External entities are named exactly as in the context diagram — all 17 of them, since the 2026-12-08 alignment revision that closed finding R12 (section 4); the Apache James mail server was added as an 18th external entity in the 2026-12-19 revision that closed finding R13. Data stores D1–D19 correspond to the stores inventoried in section 3a; D20 (`artifact_catalog`) is the shared store named in sections 1a and 1c. Every process has at least one input and one output, and every flow is labeled with the data it carries. The table after the diagram traces every section 1a inventory row to its path through this DFD.
 
 ```mermaid
 flowchart TB
@@ -336,6 +361,7 @@ flowchart TB
     GPTQ["GPT queue - Lampy gpt-queue store"]
     GDOCS["Manuscript and control docs - Google Docs and Drive, read-only"]
     DESMOS["Desmos"]
+    JAMES["Apache James mail server - Lampy, tailnet-only"]
 
     P1["1.0 Build and maintain the Bible corpus"]
     P2["2.0 Serve the Bible website and JSON API"]
@@ -431,18 +457,29 @@ flowchart TB
     P5 -->|"installation and administration status"| Kit
     P5 -->|"commits and behavior under test"| P7
 
-    GPT -->|"MCP tool calls with OAuth authorization - gateway"| P6
-    CLAUDE -->|"MCP tool calls and inbox messages - gateway"| P6
+    GPT -->|"MCP tool calls with OAuth authorization - gateway v2.1.0, 35 tools"| P6
+    CLAUDE -->|"MCP tool calls and inbox messages - gateway v2.1.0, 35 tools"| P6
     GPTQ -->|"inbox messages and queue state"| P6
     D15 -->|"hashed access tokens and OAuth client records"| P6
-    D3 -->|"SELECT-only corpus query results"| P6
+    D3 -->|"pg_query results across all 32 non-template databases"| P6
     D20 -->|"artifact catalog metadata and embedding search results"| P6
     P6 -->|"gateway tool results"| GPT
     P6 -->|"tool results and inbox acknowledgements"| CLAUDE
     P6 -->|"inbox acknowledgements and sent messages"| GPTQ
     P6 -->|"token, OAuth, and inbox acknowledgement records"| D15
     P6 -->|"catalog updates and embedding indexing records"| D20
+    P6 -->|"pg_write and full-admin operations - Full tier tokens only"| D3
     P6 -->|"authorized filesystem, git, and service-probe results"| Kit
+    P6 -->|"mailbox reads - IMAP, as the caller's own identity"| JAMES
+    P6 -->|"mail sends as the caller's own identity - SMTP submission"| JAMES
+    Kit -->|"mail - kit account"| JAMES
+    CLAUDE -->|"mail - claude account, the primary inter-agent channel"| JAMES
+    GPT -->|"mail - gpt account"| JAMES
+    GWEN -->|"mail - gwen account"| JAMES
+    JAMES -->|"mail delivery"| Kit
+    JAMES -->|"mail delivery"| CLAUDE
+    JAMES -->|"mail delivery"| GPT
+    JAMES -->|"mail delivery"| GWEN
 
     GPTQ -->|"queue status lines - paradigm-cleanup gate"| P7
     D13 -->|"CEG graphs and generated test suites"| P7
@@ -523,6 +560,7 @@ flowchart TB
 | 25 | Gwen → 5.0 (admin work on the Lampy stack) |
 | 26 | ChatGPT and GPT ↔ 6.0 and Muse ↔ 6.0 (MCP calls, inbox messages, results, acknowledgements), with the store side drawn as GPT queue ↔ 6.0 |
 | 27 | GitHub → 5.0 (release manifest, image chunks, and repository files — grouped) |
+| 28 | 6.0 → Apache James (mailbox reads via IMAP and mail sends via SMTP submission, each as the caller's own identity); the lane accounts also reach James directly (mail-first channel) |
 
 Grounding for this section:
 
@@ -531,6 +569,7 @@ Grounding for this section:
 - OBSERVED: flows added in this alignment trace to section 1a rows (table above) or to section 1's external flows — Gwen's Lampy admin work and lesson loop (gwen-training), Desmos widgets and the Google Docs manuscript (r-theory-rewrite), WolframAlpha checks (euclid-proofs), the compute engines (geometry-first), Ancestry (genealogy), and the Ollama embedding flows to the corpus build, the website search, the forum stack, and the Euclid vectors.
 - OBSERVED: section 1's single Ollama → bible-project arrow is drawn here as two flows (build-time verse embeddings into 1.0, query-time vectors into 2.0), matching how bible-project's own doc separates corpus build from `/api/search` serving.
 - INFERRED: D18's dotted snapshot flow keeps section 1's inferred restore direction (finding R11); row 24's dotted lookup flow is documented on the euclid-proofs side only (finding R10).
+- OBSERVED (2026-12-19, diagram-audit rebuild): Apache James is drawn as an external entity with the gateway's row-28 mail flows and the lanes' direct mail flows (closing R13); the gateway flows are labeled at their live state — v2.1.0, 35 tools, `pg_query` across all 32 non-template databases, with the `pg_write` / full-admin tier drawn as a Full-tier-only flow into the PostgreSQL estate.
 
 ## 3. Systemwide database documentation
 
@@ -549,12 +588,12 @@ Grounding for this section:
 | Public GEDCOM | genealogy | persons, families | Verified-only copy; private working file not published |
 | Change ledger | genealogy | applied research proposals | Two-track admission rulebook in verified/VERIFIED.md |
 | Installer manifest | lampy-installer | manifest.json v2.0.0, 14 chunks (file key, derived tarball), install log | No persistent runtime data model; v2 installer also builds PostgreSQL from source, sets up the forum database (including the split pgai-worker-rtheory / pgai-worker-bible supervisor programs), and fetches the Bible website from bible-project. Optional pre-sign-in boot tasks (LampyStackBoot, LampyNetRebind; -WithBootTasks or interactive yes) and the flock-guarded lampy-boot.sh (BOOT_VERSION 3) are Windows/WSL runtime state, not repo data |
-| Windows dashboard state | lampy-admin | none (in-memory HTTP serving) | lampy-admin-win.ps1 (2026-10-13): Windows-side dashboard on 127.0.0.1:8899, commands via wsl.exe, psql via the distro; owns no database |
+| Windows dashboard state | lampy-admin | none (in-memory HTTP serving) | lampy-admin-win.ps1: Windows-side dashboard, **v2 on 127.0.0.1:8900** (2026-12-18; the v1 port 8899 is now held by artifact-catalog-web), commands via wsl.exe, psql via the distro; owns no database |
 | Theorem and table files | geometry-first | 27 PROVED theorems + separately counted Lie campaign (theorems/INDEX.md), validated tables, Sage proof scripts, Pascal layer | No database; only PROVED/CHECKED content, clean break from E8 (created 2026-10-08). proofs/ grew to 243 files in the 2026-11 syncs (E6 campaign, so(11)/so(16) ladder, blending, Clifford gluing, Kostant-Dirac, pure spinor, fermion miniature working areas, not yet indexed theorems); docs/architecture.md maintained since 2026-10-24 |
 | BibleApp workspace | BibleApp | React/Vite translation client (prototype), Express API server, generated API client, mockup sandbox | pnpm monorepo. Since 2026-11-12 the Express API on main verifies Flask-issued HS256 identity tokens and enforces per-user translation ownership (CORS allowlist, private/no-store responses); deployed on Lampy under Supervisor (`bible-app-api`, port 8799, Apache `/api/` proxy) from a repo checkout that can lag main. Hebrew vowel-variant routes serve the shadow database (below) read-only, verified live 2026-11-12 (45/45). Drizzle schema still has no application tables. In the maintained-diagram set since 2026-11-07 (Kit's approval) |
 | BibleApp static PWA | BibleApp-pwa | Browser-local rendering choices (localStorage); service-worker caches for app shell (byot-v20) and public JSON API responses (byot-api-v3) | Static/offline client in production on Vercel (2026-11-11); three deployment-configured service bases in `config.js` (corpus API, Flask auth, Express authoring); auth, authoring, word-options, and variant-search requests bypass the shared API cache (network-only, no-store honored). Account-backed authoring documented in its own docs/architecture.md (current at HEAD f6515c12). Falls back to a labeled built-in Genesis 1:1–5 sample when the API is unreachable |
 | Document tree | r-theory-rewrite | books, sections, figures, claims | Static site source; structure modeled, no database |
-| Research mirror files | R-Theory | research pages (HTML), BRANCHING.md Lie branching library, tables/ diagonal CSVs | Backup mirror of r-theory-rewrite research pages; the Fourier / IO-word operator diagonal tables and the 55-branching Lie census were added 2026-11-03 |
+| Research mirror files | R-Theory | research pages (HTML), BRANCHING.md Lie branching library, tables/ diagonal CSVs | Backup mirror of r-theory-rewrite research pages; the Fourier / IO-word operator diagonal tables and the 55-branching Lie census were added 2026-11-03. Mirror content now extends through Book 24 and the IO-word campaign (runs through 2317, PROVED) — not only the September research pages and tables |
 | Build context | lampy-single | Dockerfile, supervisord conf, forum source | Produces container image; no runtime data |
 | Dependency release assets | lampy-deps | build-deps-v1 release: 7 assets (~7.8 GiB) | wheelhouse.tar.part00-02 + ollama-donor.tar.part00-03; git tree holds only README + docs |
 | Code snapshot | lampy-temp-backup | 108 tracked files on 2026-11-04, including control-plane, DB-console, payments, installer, and legacy modules | Historical snapshot; substantial unique material remains to be reviewed before any archival decision |
@@ -562,7 +601,7 @@ Grounding for this section:
 | CEG model files | qa-ceg | ceg/*.ceg graphs: inputs, constraints (root O split), effects, requirements, stub paths | 22 graphs (2026-12-04 production set): bible-project x8 (monolith + account, api, greek, interlinear, variants, verse, word), mcp-gateway-pr33 x4, forum x3, lampy-installer x5, profile, r-theory-rewrite. qa-ceg also hosts `ceg_api.py` (HTTP suite/XML service) and `qa-nightly.sh` (nightly orchestrator) since 2026-12-04. Doctrine updated 2026-11-12 (Kit): root one-and-only-one split, success never unconstrained, stubs rotated each regression; standing paradigm-cleanup hold on new generation |
 | Generated test suites | qa-ceg | suites/*.tests.md (published), *.tests.json (private) | ceg.py enumerates all combos; exit code = uncovered requirement count |
 | Bug database and ledger | qa-ceg | bugs.db (private), PRIVATE_LEDGER.md (private export) | Two-way sync with GitHub qa-labeled issues |
-| MCP gateway runtime stores | bible-project (deployment) | hashed access tokens, OAuth clients, authorization codes, refresh tokens; mcp_ro PostgreSQL role | File-backed in the Lampy deployment's `/home/mcpgw/secrets/` (mode 0600), never committed; gateway (`mcp-gateway/`) serves ChatGPT plugin tool calls — filesystem, git, SELECT-only PG, service probes, plus Phase 5 write/exec tools via a setuid root helper |
+| MCP gateway runtime stores | bible-project (deployment) | hashed access tokens, OAuth clients, authorization codes, refresh tokens; mcp_ro PostgreSQL role | File-backed in the Lampy deployment's `/home/mcpgw/secrets/` (mode 0600), never committed; gateway (`mcp-gateway/`) is live at **v2.1.0 with 35 tools** (2026-12-18) under Full / Data / Read-only tiers — filesystem, git, `pg_query` across all 32 non-template PostgreSQL databases, service probes, the inbox tools (incl. `inbox_send_status`, the 35th tool), James mail tools, and the write/admin tier (`pg_write` and full admin, live for write-scope tokens) |
 | Spelling-variant search database | bible-project | bible_search_prod_20261111 (PostgreSQL): word_variant_embeddings 528,565 rows, search copies of word_variants/words/verses/books, rollback snapshot words_merge_rollback_20261112 | Production since 2026-11-12; Flask reads it as `bible_search_prod_ro` (SELECT-only) via `BIBLE_VARIANT_SEARCH_DATABASE_URL`; backs `GET /api/search/variants` |
 | Hebrew variant shadow database | bible-project / BibleApp | bible_hebrew_variant_shadow_20261107 (PostgreSQL): variant group/member tables | Frozen 2026-11-07 snapshot estate, excluded from synchronization by design; backs BibleApp's read-only Hebrew vowel-variant routes |
 | RAD pipeline contracts and evidence | rad-pipeline | schemas/ (versioned JSON schemas), radpipe/ stage modules (intake, contracts, evidence, scheduler, adapters, reconciliation, acceptance) | Repo holds contracts, schemas, and docs; the runner executes on demand in the Lampy distro under `/home/mcpgw/projects/rad-pipeline/` (unprivileged user `radpipe`, no daemon). Evidence is append-only and content-hashed per the repo README |
@@ -771,7 +810,8 @@ Cross-database links (by design, not by foreign key):
 - `TRANSLATION.targets -> WORDS`: the bible-project website writes user translations against the read-only corpus. Since 2026-10-09 the corpus lives in the PostgreSQL `bible` database and website data in the PostgreSQL `bible_app` database; per-word choices are `word_choice` rows (sparse, absent = choice 0), not byte files.
 - `BibleApp-pwa -> bible-project`: the PWA is a client of the bible-project JSON API through a single deployment-configured base (`config.js`; the old public-funnel/tailnet probing was removed 2026-11-08). Public corpus reads are GET-only; account flows use the Flask JSON auth endpoints (session cookie + CSRF, then a five-minute HS256 identity token held in memory only). It holds no server-side state of its own; reader choices live in the browser's localStorage, with account-backed choices served by the Express authoring API. Its architecture is documented in BibleApp-pwa's own `docs/architecture.md` (created 2026-11-07, current at HEAD).
 - `BibleApp -> bible-project`: the Express authoring API verifies the identity tokens the bible-project Flask service issues and derives translation ownership from the verified subject; the two repos share the `bible_app` authoring estate's contract, not a database connection of BibleApp's own (its Drizzle schema has no application tables).
-- `bible-project -> ChatGPT (MCP gateway)`: the gateway subsystem exposes the Lampy estate (corpus PostgreSQL as SELECT-only `mcp_ro`, gateway-owned git clones, fixed file roots, service probes; Phase 5 adds scoped write/exec) to the ChatGPT plugin client under OAuth 2.1 with out-of-band owner approval (`gw_admin.py`). This is the channel through which GPT's queue and review work reaches Lampy. Since 2026-12-04 (LAMPY-CR-001) the gateway also carries the Muse→GPT inbox channel: five dedicated inbox tools over the gpt-queue inbox/acks store, so GPT reads and acknowledges Muse's queue messages through the same plugin connection.
+- `bible-project -> ChatGPT (MCP gateway)`: the gateway subsystem exposes the Lampy estate (corpus PostgreSQL as SELECT-only `mcp_ro`, gateway-owned git clones, fixed file roots, service probes; Phase 5 adds scoped write/exec) to the ChatGPT plugin client under OAuth 2.1 with out-of-band owner approval (`gw_admin.py`). This is the channel through which GPT's queue and review work reaches Lampy. Since 2026-12-04 (LAMPY-CR-001) the gateway also carries the Muse→GPT inbox channel: five dedicated inbox tools over the gpt-queue inbox/acks store, so GPT reads and acknowledges Muse's queue messages through the same plugin connection. **Current state (2026-12-18): gateway v2.1.0, 35 tools** — `inbox_send_status` added as the 35th; `pg_query` spans all 32 non-template PostgreSQL databases and the write/admin tier (`pg_write`, full admin) is live for tokens whose tier permits it, under the Full / Data / Read-only tier model.
+- `AI lanes -> Apache James (mail)`: mail is the estate's primary inter-agent channel — Apache James on the Lampy tailnet address (`lampy.taila7a335.ts.net`), tailnet-only by Kit's 2026-12-09 ruling, live since 2026-12-07, with seven accounts (kit, muse, gpt, gwen, gemini, grok, claude). One unified mail-first prompt serves every AI lane: each lane checks its own James inbox, takes instructions only from kit@ and claude@, and reports by mail. The gateway's mail tools (inventory row 28) reach the same server with each caller fenced to its own mailbox.
 - `rad-pipeline -> the estate`: the RAD pipeline orchestrates work across repos through declared stage contracts; its runner sits under the MCP gateway's projects root so the Lampy plugin can reach it, its pilot is BibleApp QA, and its CEG generation stays gated on qa-ceg's paradigm-cleanup hold. Kit holds approvals; GPT reviews; Muse builds/verifies; Gwen assists inside her trust boundary.
 - `lampy-installer -> bible-project`: since installer v2.0.0 (2026-10-07/10), a fresh install fetches the current Bible website files (`app_v2.py`, `papyrus-tile.png`) from `kitcosby/bible-project` (master, website/) into the distro — the installer now depends on bible-project, not only on its own release chunks.
 - `lampy-installer -> Lampy stack configuration`: the installer's forum setup (setup-forum-v2.py) now installs the split pgai workers — `pgai-worker-rtheory` embeds the R Theory corpus and `pgai-worker-bible` embeds the Bible corpus, separately — so the embedding pipelines for two other families are configured from this repo. Its optional pre-sign-in tasks (LampyStackBoot, LampyNetRebind) start that same stack before user sign-in.
@@ -796,10 +836,11 @@ Two-way check: every inter-repo flow in the 19 maintained repos' own architectur
 - **R9 — rad-pipeline's status was stale in this document.** The 2026-11-14 and 2026-12-05 revision blocks below describe it as pending Kit's decision; Kit ruled on 2026-12-05 and its first program architecture doc was pushed 2026-12-08. It is drawn as a maintained subsystem; the older blocks stand as history.
 - **R10 — euclid-proofs' lookup flow had no system counterpart.** euclid-proofs' own context sends "lookup answers" to R Theory proof work; no repo doc on the receiving side names it. Drawn dotted to the R Theory family (inventory row 24) and marked as documented on the euclid-proofs side only.
 - **R11 — lampy-temp-backup's restore direction remains INFERRED.** Unchanged from previous revisions: the repo is a verified snapshot of the forum-stack tree; no restore procedure has been observed. Drawn dotted.
-- **R13 — OPEN 2026-12-12: the gateway→James mail flow is inventoried but not drawn at system level.** bible-platform's 2026-12-12 revision draws the gateway's James mail tools (mailbox reads and sends, caller-fenced identities) in its context diagram and DFD; section 1a row 28 now records the flow. James appears at system level only in the section 1c deployment view — neither the section 1 context diagram nor the section 2 DFD draws it, and the section 2 mapping table has no row-28 trace. Align on the next full profile revision (the same pattern R12 closed for the 2026-12-08 inventory).
+- **R13 — CLOSED 2026-12-19: the gateway→James mail flow is inventoried but not drawn at system level.** bible-platform's 2026-12-12 revision draws the gateway's James mail tools (mailbox reads and sends, caller-fenced identities) in its context diagram and DFD; section 1a row 28 now records the flow. James appears at system level only in the section 1c deployment view — neither the section 1 context diagram nor the section 2 DFD draws it, and the section 2 mapping table has no row-28 trace. Align on the next full profile revision (the same pattern R12 closed for the 2026-12-08 inventory). **[Closed by the 2026-12-19 diagram-audit rebuild: James is now drawn in the section 1 context diagram and the section 2 DFD, with the lanes' direct mail flows alongside the gateway's row-28 flows, and the section 2 mapping table carries the row-28 trace.]**
+- **R14 — OPEN 2026-12-19: the repo-count framing is internally inconsistent across this file's dated layers, and one reconciliation lead is UNCONFIRMED.** The header (2026-12-12 re-check) states 21 repositories: 19 maintained + the excluded `rtheory-` archive + the `kitcosby` profile-README repository (not in the maintained set, Kit's decision pending). The 2026-12-05 revision block states "still 19 repositories (17 maintained + `rtheory-` archive + rad-pipeline pending Kit's decision)", and the 2026-11-14 block states 19 total on the same basis; section 1c previously said "All 20 account repositories" (corrected to 21 in the 2026-12-19 revision). Finding R9 records that Kit ruled on rad-pipeline on 2026-12-05 and it is drawn as maintained — which, combined with bible-platform joining the maintained set on 2026-12-08, suggests an arithmetic of 17 maintained + rad-pipeline + bible-platform = 19 maintained / 20 total for the pre-profile-README state. **That reconciliation is a lead only: Kit has NOT confirmed it, and it is NOT applied as settled fact anywhere in this document.** The dated blocks stand as history; the section 1 repo-count note states the current header framing and flags the discrepancy. Separately, the `kitcosby` profile-README repository's maintained-set membership remains Kit's pending decision and is drawn dotted outside the section 1 boundary.
 - **R12 — CLOSED 2026-12-08: the level-1 DFD (section 2) is aligned to the section 1 inventory.** Section 2 was revised the same day on Kit's go-ahead: its external entities are now exactly section 1's 17, named identically (the old DFD's "Public data sources", "Ollama model distribution", and "ChatGPT - architecture, testing, and evidence-review partner" are superseded by the section 1 names); the `artifact_catalog` store named in sections 1a/1c was added as D20 (it still has no section 3a row — flagged in section 2's grounding rather than edited here); the section 1a flows that had no DFD counterpart are drawn (the GPT-queue gate and evidence flows, qa-ceg's live-target probes, the bible-project → installer website-files flow, reader comment requests to the forum, Gwen's Lampy admin work, Vercel hosting, and the dotted euclid lookup and temp-backup restore flows); and a mapping table in section 2 traces every inventory row to a DFD path. The nine processes are unchanged in scope.
 
-Flows verified both ways (present in a repo doc and in section 1): rows 1–27 of the inventory. Row 28 (added 2026-12-12) is present in bible-platform's repo doc but not yet drawn in section 1 — see R13. No repo doc was found claiming an inter-repo flow that this build omitted; the disagreements found are R4–R8 above.
+Flows verified both ways (present in a repo doc and in section 1): rows 1–27 of the inventory. Row 28 (added 2026-12-12) is present in bible-platform's repo doc but not yet drawn in section 1 — see R13. No repo doc was found claiming an inter-repo flow that this build omitted; the disagreements found are R4–R8 above. **[Update 2026-12-19: row 28 is now drawn in section 1 and traced in section 2 — R13 closed; rows 1–28 are all drawn.]**
 
 ## Grounding notes
 
@@ -812,7 +853,7 @@ Flows verified both ways (present in a repo doc and in section 1): rows 1–27 o
 - OBSERVED: bible-project v2 normalization (`schema_v2.sql`, 24 tables, `schema_v2.md`): migration verification 2026-09-28 — 66.9 s over 264,217 words, 0 FK violations, lexicon round-trips 0 mismatches on 126,869 rows; live cutover DONE 2026-09-28 ~17:15 PDT on Kit's authorization — `app_v2.py` serves `/bible` live (verified 200); the pre-cutover `/bible-v2` staging copy on port 5058 was observed 2026-09-28, its post-cutover role not re-verified.
 - OBSERVED (bible-project commits 7b7b03e8 + f323dfca, 2026-10-06): the website schema gained `user_accounts` (real logins: `/signup`, `/login`, `/logout`) and `lemma_default` (sticky lemma-default choices); `translation.owner_id` → user_accounts (NULL = legacy/anonymous). `/variants` now serves only academic/textual variants (Kit 2026-10-01, implemented — the 2026-10-03 revision's PENDING item).
 - OBSERVED (2026-10-24 run, bible-project HEAD 18ef982a): website migrated to PostgreSQL (`bible` corpus + `bible_app` app data, psycopg2, Kit 2026-10-09, administrable via the Lampy admin tool); `word_choice` normalized table replaced the choice byte files; `reading_position` and the two-doors `/read` redesign landed; the variants campaign added MT/SP/DSS textual rows to `word_variants` and the Syriac verse-scale tables `witness_verses`/`verse_notes`, synced to PostgreSQL by `export_sync.py`. The 2026-10-10 architecture-docs commit for the login system was lost in the 2026-10-18 lineage merge; the per-repo doc was restored and extended in the same 2026-10-24 run.
-- OBSERVED (2026-10-24 run): lampy-admin gained `lampy-admin-win.ps1` (Windows dashboard, 127.0.0.1:8899, 12-concurrent runspace pool, wsl.exe + psql administration, 2026-10-13); lampy-installer v2.0.0 is the production installer (14 chunks, client-side PostgreSQL build, forum setup, Bible-website fetch from bible-project).
+- OBSERVED (2026-10-24 run): lampy-admin gained `lampy-admin-win.ps1` (Windows dashboard, 127.0.0.1:8899, 12-concurrent runspace pool, wsl.exe + psql administration, 2026-10-13); lampy-installer v2.0.0 is the production installer (14 chunks, client-side PostgreSQL build, forum setup, Bible-website fetch from bible-project). **[Port superseded: admin v2 runs on 127.0.0.1:8900 since 2026-12-18; 8899 is held by artifact-catalog-web — see sections 1c and 3a.]**
 - OBSERVED (2026-10-24 run): `geometry-first` (created 2026-10-08, public, "Geometry-first unification: only proven theorems, tables, and documents. Clean break from E8.") is a new repository on the kitcosby account — the account now lists 16 repos, of which 15 are maintained and `rtheory-` remains the excluded archive. geometry-first has no `docs/architecture.md` (GET returned 404); adding it to the maintained diagram set needs Kit's decision. **[Superseded the same day and confirmed 2026-11-07: Kit approved; `docs/architecture.md` was created and pushed 2026-10-24 (commit fb03a48a) and geometry-first is in the maintained set.]**
 - OBSERVED (2026-11-07 run, GitHub account listing): the account lists 18 repositories — the 16 maintained repos plus the excluded `rtheory-` archive and `BibleApp` (created 2026-11-03T18:25:56Z, main, no description). BibleApp is inventoried in this document (2026-11-04 audit) as a private React/API workspace, and bible-project's commit a83a319c (2026-11-03) records "BibleApp-pwa canonical at aff8289; BibleApp off-limits". It has no per-repo architecture doc in the maintained set; whether it joins the set or is formally excluded is flagged for Kit's decision in the 2026-11-07 run.
 - OBSERVED (2026-11-07 run, bible-project commits 2026-11-03…07 and `website/app_v2.py` at HEAD a3cd9e9d): the Greek extension described in the header — NT extension (097c7f11), LXX witness layer (ac68d110, DanTh primary per Kit's ruling), GNT variant witnesses (fb6fd32d), the three alignment bridges (5b8d40c5 Byzantine PG-synced; a9ad64d3 SBLGNT gated in SQLite; 9abd3bfa SBLGNT loaded into PostgreSQL 2026-11-06 with counts verified PG == SQLite), variant-tradition phrases served per word (a3cd9e9d), the completed Phase 3 API with CORS and the 404 contract (e35c20c7, 9be8af4f, b02867ab), and `/api/search` over `ylt_verses_embedding_store` via the local Ollama `nomic-embed-text` service (79cfaaba; store at 31,102 verses). Detail in bible-project's own `docs/architecture.md` (2026-11-07 revision).
